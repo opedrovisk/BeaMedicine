@@ -1,0 +1,707 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|solutionrelative:beamedicine.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.web\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|solutionrelative:beamedicine.web\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\interfaces\\iuserrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\interfaces\\iuserrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\repositories\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\repositories\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\interfaces\\irecepcionistrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\interfaces\\irecepcionistrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\repositories\\recepcionistrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\repositories\\recepcionistrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\interfaces\\ipatientrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\interfaces\\ipatientrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\interfaces\\idoctorrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\interfaces\\idoctorrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\repositories\\doctorrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\repositories\\doctorrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\interfaces\\iappointmentrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\interfaces\\iappointmentrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\repositories\\appointmentrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\repositories\\appointmentrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\entities\\specialty.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\entities\\specialty.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\entities\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\entities\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\entities\\patient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\entities\\patient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\entities\\doctor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\entities\\doctor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\entities\\appointment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\entities\\appointment.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.core\\entities\\recepcionist.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CD2F5A34-3800-43E5-8D13-052124C3F207}|BeaMedicine.Core\\BeaMedicine.Core.csproj|solutionrelative:beamedicine.core\\entities\\recepcionist.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\data\\configurations\\recepcionistconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\data\\configurations\\recepcionistconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\data\\configurations\\patientconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\data\\configurations\\patientconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\data\\configurations\\doctorconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\data\\configurations\\doctorconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\data\\configurations\\userconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\data\\configurations\\userconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\data\\configurations\\appointmentconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\data\\configurations\\appointmentconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\repositories\\patientrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\repositories\\patientrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.infrastructure\\beamedicine.infrastructure.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{10F3BCEE-FE19-420E-95B7-6590F5997DCC}|BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj|solutionrelative:beamedicine.infrastructure\\beamedicine.infrastructure.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\beamedicine.application.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\beamedicine.application.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\services\\receptionistservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\services\\receptionistservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\services\\patientservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\services\\patientservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\services\\doctorservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\services\\doctorservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\services\\authenticationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\services\\authenticationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\services\\appointmentservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\services\\appointmentservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\dtos\\patientdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\dtos\\patientdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\dtos\\logindto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\dtos\\logindto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.application\\dtos\\appointmentdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B3D9229B-B7F2-4E71-BFF5-D49095889913}|BeaMedicine.Application\\BeaMedicine.Application.csproj|solutionrelative:beamedicine.application\\dtos\\appointmentdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|solutionrelative:beamedicine.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.web\\controllers\\doctorcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|solutionrelative:beamedicine.web\\controllers\\doctorcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.web\\controllers\\patientcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|solutionrelative:beamedicine.web\\controllers\\patientcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.web\\controllers\\recepcionistcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|solutionrelative:beamedicine.web\\controllers\\recepcionistcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.web\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|solutionrelative:beamedicine.web\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|c:\\users\\pedrovisk\\desktop\\things\\studies\\beamedicine\\beamedicine.web\\views\\shared\\error.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2C02BCCD-F44F-4749-B503-3FA2FF1210B1}|BeaMedicine.Web\\BeaMedicine.Web.csproj|solutionrelative:beamedicine.web\\views\\shared\\error.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Web\\Controllers\\HomeController.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "BeaMedicine.Web\\Controllers\\HomeController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:33:39.945Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AccountController.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\AccountController.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Web\\Controllers\\AccountController.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\AccountController.cs",
+              "RelativeToolTip": "BeaMedicine.Web\\Controllers\\AccountController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:32:57.171Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "IUserRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IUserRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Interfaces\\IUserRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IUserRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Interfaces\\IUserRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:32:03.673Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "IRecepcionistRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IRecepcionistRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Interfaces\\IRecepcionistRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IRecepcionistRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Interfaces\\IRecepcionistRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:31:50.977Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "IPatientRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IPatientRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Interfaces\\IPatientRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IPatientRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Interfaces\\IPatientRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:31:38.815Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "IDoctorRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IDoctorRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Interfaces\\IDoctorRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IDoctorRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Interfaces\\IDoctorRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:31:24.38Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "IAppointmentRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IAppointmentRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Interfaces\\IAppointmentRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Interfaces\\IAppointmentRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Interfaces\\IAppointmentRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:31:08.476Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Specialty.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Specialty.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Entities\\Specialty.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Specialty.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Entities\\Specialty.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:30:27.132Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "User.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\User.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Entities\\User.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\User.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Entities\\User.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:30:09.11Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "Patient.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Patient.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Entities\\Patient.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Patient.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Entities\\Patient.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:29:37.205Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "ApplicationDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\ApplicationDbContext.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Data\\ApplicationDbContext.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\ApplicationDbContext.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Data\\ApplicationDbContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:27:46.522Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "UserRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\UserRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Repositories\\UserRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\UserRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Repositories\\UserRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:26:15.82Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "Doctor.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Doctor.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Entities\\Doctor.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Doctor.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Entities\\Doctor.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:29:32.169Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "RecepcionistRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\RecepcionistRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Repositories\\RecepcionistRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\RecepcionistRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Repositories\\RecepcionistRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:27:02.544Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "Appointment.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Appointment.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Entities\\Appointment.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Appointment.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Entities\\Appointment.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:29:56.452Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "Recepcionist.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Recepcionist.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Core\\Entities\\Recepcionist.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\Entities\\Recepcionist.cs",
+              "RelativeToolTip": "BeaMedicine.Core\\Entities\\Recepcionist.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:29:43.763Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "DoctorRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\DoctorRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Repositories\\DoctorRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\DoctorRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Repositories\\DoctorRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:26:24.438Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "RecepcionistConfiguration.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\RecepcionistConfiguration.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Data\\Configurations\\RecepcionistConfiguration.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\RecepcionistConfiguration.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Data\\Configurations\\RecepcionistConfiguration.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:29:03.109Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "AppointmentRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\AppointmentRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Repositories\\AppointmentRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\AppointmentRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Repositories\\AppointmentRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:27:25.909Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "PatientConfiguration.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\PatientConfiguration.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Data\\Configurations\\PatientConfiguration.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\PatientConfiguration.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Data\\Configurations\\PatientConfiguration.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:28:54.715Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "DoctorConfiguration.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\DoctorConfiguration.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Data\\Configurations\\DoctorConfiguration.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\DoctorConfiguration.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Data\\Configurations\\DoctorConfiguration.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:28:48.815Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "UserConfiguration.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\UserConfiguration.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Data\\Configurations\\UserConfiguration.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\UserConfiguration.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Data\\Configurations\\UserConfiguration.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:29:15.62Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "AppointmentConfiguration.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\AppointmentConfiguration.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Data\\Configurations\\AppointmentConfiguration.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Data\\Configurations\\AppointmentConfiguration.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Data\\Configurations\\AppointmentConfiguration.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:28:40.806Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "PatientRepository.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\PatientRepository.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\Repositories\\PatientRepository.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\Repositories\\PatientRepository.cs",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\Repositories\\PatientRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:26:34.832Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "BeaMedicine.Infrastructure",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj",
+              "RelativeDocumentMoniker": "BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj",
+              "RelativeToolTip": "BeaMedicine.Infrastructure\\BeaMedicine.Infrastructure.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-01-24T17:25:13.017Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "ReceptionistService.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\ReceptionistService.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\Services\\ReceptionistService.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\ReceptionistService.cs",
+              "RelativeToolTip": "BeaMedicine.Application\\Services\\ReceptionistService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:25:02.225Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "PatientService.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\PatientService.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\Services\\PatientService.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\PatientService.cs",
+              "RelativeToolTip": "BeaMedicine.Application\\Services\\PatientService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:24:33.599Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
+              "Title": "DoctorService.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\DoctorService.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\Services\\DoctorService.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\DoctorService.cs",
+              "RelativeToolTip": "BeaMedicine.Application\\Services\\DoctorService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:24:20.736Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 29,
+              "Title": "AuthenticationService.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\AuthenticationService.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\Services\\AuthenticationService.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\AuthenticationService.cs",
+              "RelativeToolTip": "BeaMedicine.Application\\Services\\AuthenticationService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:24:04.376Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 30,
+              "Title": "AppointmentService.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\AppointmentService.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\Services\\AppointmentService.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\Services\\AppointmentService.cs",
+              "RelativeToolTip": "BeaMedicine.Application\\Services\\AppointmentService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:23:49.918Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 31,
+              "Title": "PatientDto.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\DTOs\\PatientDto.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\DTOs\\PatientDto.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\DTOs\\PatientDto.cs",
+              "RelativeToolTip": "BeaMedicine.Application\\DTOs\\PatientDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:23:18.607Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 32,
+              "Title": "LoginDto.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\DTOs\\LoginDto.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\DTOs\\LoginDto.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\DTOs\\LoginDto.cs",
+              "RelativeToolTip": "BeaMedicine.Application\\DTOs\\LoginDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:23:03.859Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 33,
+              "Title": "AppointmentDto.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\DTOs\\AppointmentDto.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\DTOs\\AppointmentDto.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\DTOs\\AppointmentDto.cs",
+              "RelativeToolTip": "BeaMedicine.Application\\DTOs\\AppointmentDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T17:22:39.864Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "BeaMedicine.Application",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\BeaMedicine.Application.csproj",
+              "RelativeDocumentMoniker": "BeaMedicine.Application\\BeaMedicine.Application.csproj",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\BeaMedicine.Application.csproj",
+              "RelativeToolTip": "BeaMedicine.Application\\BeaMedicine.Application.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-01-24T17:22:02.099Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 35,
+              "Title": "DoctorController.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\DoctorController.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Web\\Controllers\\DoctorController.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\DoctorController.cs",
+              "RelativeToolTip": "BeaMedicine.Web\\Controllers\\DoctorController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T16:45:36.519Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 36,
+              "Title": "PatientController.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\PatientController.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Web\\Controllers\\PatientController.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\PatientController.cs",
+              "RelativeToolTip": "BeaMedicine.Web\\Controllers\\PatientController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T16:45:35.887Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 37,
+              "Title": "RecepcionistController.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\RecepcionistController.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Web\\Controllers\\RecepcionistController.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Controllers\\RecepcionistController.cs",
+              "RelativeToolTip": "BeaMedicine.Web\\Controllers\\RecepcionistController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-24T16:45:34.919Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 39,
+              "Title": "Error.cshtml",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Views\\Shared\\Error.cshtml",
+              "RelativeDocumentMoniker": "BeaMedicine.Web\\Views\\Shared\\Error.cshtml",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Views\\Shared\\Error.cshtml",
+              "RelativeToolTip": "BeaMedicine.Web\\Views\\Shared\\Error.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-24T16:42:13.781Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 34,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Program.cs",
+              "RelativeDocumentMoniker": "BeaMedicine.Web\\Program.cs",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Program.cs",
+              "RelativeToolTip": "BeaMedicine.Web\\Program.cs",
+              "ViewState": "AgIAABUAAAAAAAAAAAAAACIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-17T02:52:51.037Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 38,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "BeaMedicine.Web\\Views\\Home\\Index.cshtml",
+              "ToolTip": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Web\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "BeaMedicine.Web\\Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-17T02:51:54.43Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
