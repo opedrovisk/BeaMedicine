@@ -1,10 +1,104 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using BeaMedicine.Application.DTOs;
+using BeaMedicine.Application.Interfaces;
+using BeaMedicine.Core.Entities;
+using BeaMedicine.Core.Exceptions;
+using BeaMedicine.Core.Interfaces;
 
 namespace BeaMedicine.Application.Services
 {
-    internal class AppointmentService
+    public class AppointmentService : IAppointmentService
     {
+
+        private readonly IAppointmentRepository _repository;
+
+        public AppointmentService(IAppointmentRepository repository)
+        {
+            _repository = repository;
+        }
+
+        public async Task<Guid> RequestAppointmentAsync(AppointmentDto dto)
+            {
+            var appointment = new Appointment(
+                dto.PatientId,
+                dto.DoctorId,
+                dto.AppointmentDate,
+                dto.Description
+            );
+
+            await _repository.AddAsync(appointment);
+
+            return appointment.Id;
+        }
+
+        public async Task ConfirmAppointmentAsync(Guid appointmentId)
+        {
+            var appointment = await _repository.GetByIdAsync(appointmentId);
+
+            if (appointment == null)
+            {
+                throw new AppointmentNotFoundException(appointmentId);
+            }
+
+            appointment.Confirm();
+
+            await  _repository.UpdateAsync(appointment);
+        }
+
+        public async Task CancelAppointmentAsync(Guid appointmentId)
+        {
+            var appointment = await _repository.GetByIdAsync(appointmentId);
+
+            if (appointment == null)
+            {
+                throw new Exception("Consulta não encontrada.");
+            }
+
+            appointment.Cancel();
+
+            await _repository.UpdateAsync(appointment);
+        }
+
+        public async Task CompleteAppointmentAsync(Guid appointmentId) 
+        { 
+            var appointment = await _repository.GetByIdAsync(appointmentId);
+
+            if (appointment == null)
+            {
+                throw new Exception("Consulta não encontrada.");
+            }
+
+            appointment.Complete();
+
+            await _repository.UpdateAsync(appointment);
+        }
+
+        public async Task<IEnumerable<AppointmentDto>> GetByDoctorAsync(Guid doctorId)
+        {
+            var appointments = await _repository.GetByDoctorAsync(doctorId);
+
+            return appointments.Select(a => new AppointmentDto
+            {
+                Id = a.Id,
+                PatientId = a.PatientId,
+                DoctorId = a.DoctorId,
+                AppointmentDate = a.AppointmentDate,
+                Description = a.Description,
+                Status = a.Status.ToString()
+            });
+        }
+
+        public async Task<IEnumerable<AppointmentDto>> GetByPatientAsync(Guid patientId)
+        {
+            var appointments = await _repository.GetByPatientAsync(patientId);
+            return appointments.Select(a => new AppointmentDto
+            {
+                Id = a.Id,
+                PatientId = a.PatientId,
+                DoctorId = a.DoctorId,
+                AppointmentDate = a.AppointmentDate,
+                Description = a.Description,
+                Status = a.Status.ToString()
+            });
+        }
     }
 }
