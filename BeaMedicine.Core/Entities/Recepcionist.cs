@@ -4,7 +4,23 @@ using System.Text;
 
 namespace BeaMedicine.Core.Entities
 {
-    internal class Recepcionist
+    public class Recepcionist : User
     {
+        protected Recepcionist() { }
+
+        public Recepcionist (
+            string name,
+            string email,
+            string phoneNumber,
+            DateTime birthDate,
+            string cep)
+        {
+            Id = Guid.NewGuid();
+            Name = name;
+            Email = email;
+            PhoneNumber = phoneNumber;
+            BirthDate = birthDate;
+            CEP = cep;
+        }
     }
 }
