@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\BeaMedicine.Core\BeaMedicine.Core.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -50,7 +50,7 @@ namespace BeaMedicine.Application.Services
 
             if (appointment == null)
             {
-                throw new Exception("Consulta não encontrada.");
+                throw new AppointmentNotFoundException(appointmentId);
             }
 
             appointment.Cancel();
@@ -64,7 +64,7 @@ namespace BeaMedicine.Application.Services
 
             if (appointment == null)
             {
-                throw new Exception("Consulta não encontrada.");
+                throw new AppointmentNotFoundException(appointmentId);
             }
 
             appointment.Complete();

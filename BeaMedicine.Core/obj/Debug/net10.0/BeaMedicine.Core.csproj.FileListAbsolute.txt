@@ -1,0 +1,12 @@
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\bin\Debug\net10.0\BeaMedicine.Core.deps.json
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\bin\Debug\net10.0\BeaMedicine.Core.dll
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\bin\Debug\net10.0\BeaMedicine.Core.pdb
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\BeaMedicine.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\BeaMedicine.Core.AssemblyInfoInputs.cache
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\BeaMedicine.Core.AssemblyInfo.cs
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\BeaMedicine.Core.csproj.CoreCompileInputs.cache
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\BeaMedicine.Core.sourcelink.json
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\BeaMedicine.Core.dll
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\refint\BeaMedicine.Core.dll
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\BeaMedicine.Core.pdb
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Core\obj\Debug\net10.0\ref\BeaMedicine.Core.dll

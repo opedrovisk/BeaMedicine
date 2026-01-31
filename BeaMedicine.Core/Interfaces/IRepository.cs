@@ -14,7 +14,7 @@ namespace BeaMedicine.Core.Interfaces
 
         Task UpdateAsync(T entity);
 
-        Task DeleteAsync(Guid entity);
+        Task DeleteAsync(Guid id);
 
     }
 }
