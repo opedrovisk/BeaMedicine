@@ -11,10 +11,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.AspNetCore.Identity.UI.UIFrameworkAttribute("Bootstrap5")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("BeaMedicine.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e187da3aa8bf2c90ffe3c0dc81060a91c2df6765")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8f86471d6df61fbec439bf50a179cfe6b2c378bc")]
 [assembly: System.Reflection.AssemblyProductAttribute("BeaMedicine.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BeaMedicine.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -8,6 +8,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/homepage.css" asp-append-version="true">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
@@ -25,13 +26,13 @@
             <i class="ri-menu-3-line"></i>
           </div>
         </div>
-        <ul class="nav__links" id="nav-links">
+        <ul class="nav__links list-unstyled mb-0" id="nav-links">
             <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="100"><a href="@Url.Action("Index", "Home")">Home</a></li>
-            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200"><a href="#sobre">Sobre</a></li>
+          <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200"><a href="#" data-bs-toggle="modal" data-bs-target="#sobreModal">Sobre</a></li>
             <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300"><a href="#consultas">Consultas</a></li>
             <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="400"><a href="#especialidades">Especialidades</a></li>
             <li data-aos="fade-left" data-aos-duration="1500" data-aos-delay="500">
-            <button class="btn">
+            <button class="bm-btn">
                   Contate-nos
                   <span><i class="ri-arrow-right-line"></i></span>
             </button>
@@ -39,21 +40,45 @@
         </ul>
       </nav>
 
-      <header class="section__container header__container" id="home">
+      <div class="modal fade" id="sobreModal" tabindex="-1" aria-labelledby="sobreModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="sobreModalLabel">Sobre a BeaMedicine</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <p>
+                A BeaMedicine oferece atendimento humanizado, com foco na prevencao, no diagnostico precoce e no acompanhamento continuo da sua saude.
+                Nossa equipe trabalha com orientacoes baseadas em boas praticas medicas para promover bem-estar, qualidade de vida e seguranca em cada consulta.
+              </p>
+              <p class="mb-0">
+                Este conteudo e informativo e nao substitui avaliacao clinica individual. Em caso de sintomas persistentes, procure atendimento medico.
+              </p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <header class="section__container header__container container-fluid px-3 px-lg-0" id="home">
         <div class="decore"><img src="~/images/decoracao.png" alt="Decoração"></div>
-        <div class="header__image" data-aos="zoom-in-left" data-aos-duration="2500">
-          <img src="~/images/pngdoutora.png" alt="Doutora"/>
+        <div class="header__image text-center" data-aos="zoom-in-left" data-aos-duration="2500">
+          <img class="img-fluid" src="~/images/pngdoutora.png" alt="Doutora"/>
         </div>
         <div class="header__content">
             <h1 data-aos="fade-right" data-aos-duration="1500" data-aos-delay="700">A sua saúde é a nossa maior preocupação!</h1>
-            <p class="section__description">A BeaMedicine é uma clínica médica que se preocupa com a saúde e bem-estar de seus pacientes. Nossa equipe de profissionais altamente qualificados está sempre pronta para oferecer o melhor atendimento possível. Site sendo desenvolvido por <a href="https://github.com/opedrvisk" target="_blank">Pedrovisk</a>.           
+            <p class="section__description mb-0">A BeaMedicine é uma clínica médica que se preocupa com a saúde e bem-estar de seus pacientes. Nossa equipe de profissionais altamente qualificados está sempre pronta para oferecer o melhor atendimento possível. Site sendo desenvolvido por <a href="https://github.com/opedrvisk" target="_blank">Pedrovisk</a>.           
             </p>
-            <form asp-action="Index" asp-controller="Home" method="get"  data-aos="fade-up" data-aos-duration="1500" data-aos-delay="1100">
+            <form class="bg-white rounded-4 shadow-sm" asp-action="Index" asp-controller="Home" method="get"  data-aos="fade-up" data-aos-duration="1500" data-aos-delay="1100">
                 <div class="input__group">
                     <label for="location">
                         <span><i class="ri-map-pin-line"></i></span> Localização
                     </label>
                     <input
+                     class="form-control border-0 p-0 shadow-none"
                      type="text"
                      id="location"
                      name="localizacao"
@@ -64,12 +89,13 @@
                         <span><i class="ri-calendar-line"></i></span> Funcionamento
                     </label>
                     <input
+                     class="form-control border-0 p-0 shadow-none"
                      type="text"
                      id="data"
                      name="funcionamento"
                      placeholder="Estamos abertos 24h"/>
                     </div>
-                    <button class="btn" type="submit">
+                    <button class="bm-btn bm-btn--dark" type="submit">
                       <i class="ri-search-line"></i>
                     </button>
             </form>
@@ -80,6 +106,7 @@
     <script>
       AOS.init({offset:0});
     </script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/navigation.js" asp-append-version="true"></script>
 </body>
 </html>
