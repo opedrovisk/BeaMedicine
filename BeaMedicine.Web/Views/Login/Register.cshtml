@@ -1,0 +1,184 @@
+@{
+    Layout = null;
+    ViewBag.Title = "Cadastro";
+
+    var registerApiEndpoint = Url.Content("~/api/auth/register");
+    var loginUrl = Url.Action("Index", "Login") ?? "/login";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<div id="app-register" class="auth-page d-flex justify-content-center align-items-center" v-cloak>
+    <div class="auth-panel">
+
+        <!-- Lado esquerdo: formulário de cadastro -->
+        <div class="auth-form-side">
+            <h2 class="auth-title">Criar conta</h2>
+
+            <div class="alert login-error" role="alert" v-if="serverError">
+                {{ serverError }}
+            </div>
+
+            <div class="alert register-success" role="alert" v-if="successMessage">
+                {{ successMessage }}
+            </div>
+
+            <form v-on:submit.prevent="submitRegister" novalidate>
+                <div class="form-group">
+                    <div class="input-wrap">
+                        <i class="far fa-user input-icon"></i>
+                        <input type="text" id="username" v-model.trim="form.username" class="form-control login-input"
+                               :class="{ 'is-invalid': touched.username && !form.username }"
+                               v-on:blur="touched.username = true" placeholder="Usuario" autocomplete="username" required />
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.username && !form.username">
+                        O usuario e obrigatorio.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrap">
+                        <i class="far fa-envelope input-icon"></i>
+                        <input type="email" id="email" v-model.trim="form.email" class="form-control login-input"
+                               :class="{ 'is-invalid': touched.email && !form.email }" v-on:blur="touched.email = true"
+                               placeholder="Email" autocomplete="email" required />
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.email && !form.email">
+                        O email e obrigatorio.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" v-model="form.password" class="form-control login-input"
+                               :class="{ 'is-invalid': touched.password && !form.password }"
+                               v-on:blur="touched.password = true" placeholder="Senha" autocomplete="new-password" required />
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.password && !form.password">
+                        A senha e obrigatoria.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="confirmPassword" v-model="form.confirmPassword"
+                               class="form-control login-input"
+                               :class="{ 'is-invalid': touched.confirmPassword && form.confirmPassword !== form.password }"
+                               v-on:blur="touched.confirmPassword = true" placeholder="Confirmar senha"
+                               autocomplete="new-password" required />
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.confirmPassword && form.confirmPassword !== form.password">
+                        As senhas nao conferem.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth" :disabled="isSubmitting">
+                    {{ isSubmitting ? 'CADASTRANDO...' : 'CADASTRAR' }}
+                </button>
+            </form>
+
+            <div class="auth-links register-links">
+                <a :href="loginUrl">Voltar para login</a>
+            </div>
+        </div>
+
+        <!-- Divisor vertical -->
+        <div class="auth-divider"></div>
+
+        <!-- Lado direito: ilustração -->
+        <div class="auth-illustration">
+            <img src="~/images/undraw_medical-research_pze7.svg" alt="Ilustração pesquisa médica" />
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+    data() {
+    return {
+    registerApiEndpoint: '@registerApiEndpoint',
+    loginUrl: '@loginUrl',
+    form: {
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
+    },
+    touched: {
+    username: false,
+    email: false,
+    password: false,
+    confirmPassword: false
+    },
+    isSubmitting: false,
+    serverError: '',
+    successMessage: ''
+    };
+    },
+    methods: {
+    validateForm() {
+    this.touched.username = true;
+    this.touched.email = true;
+    this.touched.password = true;
+    this.touched.confirmPassword = true;
+
+    const hasRequiredFields = this.form.username && this.form.email && this.form.password;
+    const passwordsMatch = this.form.password === this.form.confirmPassword;
+
+    return Boolean(hasRequiredFields && passwordsMatch);
+    },
+    getErrorMessage(error) {
+    const responseData = error?.response?.data;
+
+    if (Array.isArray(responseData?.errors) && responseData.errors.length > 0) {
+    return responseData.errors.join(' ');
+    }
+
+    return responseData?.message || responseData?.title || 'Nao foi possivel concluir o cadastro.';
+    },
+    async submitRegister() {
+    this.serverError = '';
+    this.successMessage = '';
+
+    if (!this.validateForm()) {
+    this.serverError = 'Preencha os campos e confirme a senha corretamente.';
+    return;
+    }
+
+    this.isSubmitting = true;
+
+    try {
+    await axios.post(this.registerApiEndpoint, {
+    username: this.form.username,
+    email: this.form.email,
+    password: this.form.password,
+    confirmPassword: this.form.confirmPassword
+    }, {
+    headers: {
+    Accept: 'application/json'
+    }
+    });
+
+    this.successMessage = 'Cadastro realizado com sucesso. Redirecionando para o login...';
+
+    setTimeout(() => {
+    window.location.href = this.loginUrl;
+    }, 1400);
+    } catch (error) {
+    this.serverError = this.getErrorMessage(error);
+    } finally {
+    this.isSubmitting = false;
+    }
+    }
+    }
+    }).mount('#app-register');
+</script>

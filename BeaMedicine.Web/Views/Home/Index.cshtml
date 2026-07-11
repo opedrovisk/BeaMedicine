@@ -8,6 +8,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/homepage.css" asp-append-version="true">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
@@ -16,70 +17,138 @@
 <body>
     <nav>
         <div class="nav__header">
-          <div class="nav__logo">
-            <a href="@Url.Action("Index", "Home")">
-              <h1>BeaMedicine 🎗</h1>
-            </a>
-          </div>
-          <div class="nav__menu__btn" id="menu-btn">
-            <i class="ri-menu-3-line"></i>
-          </div>
+            <div class="nav__logo" data-aos="fade-right" data-aos-duration="1500">
+                <a href="@Url.Action("Index", "Home")">
+                    <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" class="nav__logo__img" />
+                </a>
+            </div>
+            <div class="nav__menu__btn" id="menu-btn">
+                <i class="ri-menu-3-line"></i>
+            </div>
         </div>
-        <ul class="nav__links" id="nav-links">
-            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="100"><a href="@Url.Action("Index", "Home")">Home</a></li>
-            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200"><a href="#sobre">Sobre</a></li>
-            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300"><a href="#consultas">Consultas</a></li>
-            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="400"><a href="#especialidades">Especialidades</a></li>
-            <li data-aos="fade-left" data-aos-duration="1500" data-aos-delay="500">
-            <button class="btn">
-                  Contate-nos
-                  <span><i class="ri-arrow-right-line"></i></span>
-            </button>
-          </li>
+        <ul class="nav__links list-unstyled mb-0" id="nav-links">
+            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200"><a href="#" data-bs-toggle="modal" data-bs-target="#sobreModal">Sobre</a></li>
+            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300"><a href="#especialidades">Especialidades</a></li>
+            <li class="nav__ctas" data-aos="fade-left" data-aos-duration="1500" data-aos-delay="400">
+                <a href="@Url.Action("Index", "Login")" class="bm-btn btn-entrar">Entrar</a>
+                <a href="@Url.Action("Register", "Login")" class="bm-btn btn-cadastrar">Cadastrar</a>
+            </li>
         </ul>
-      </nav>
+    </nav>
 
-      <header class="section__container header__container" id="home">
-        <div class="decore"><img src="~/images/decoracao.png" alt="Decoração"></div>
-        <div class="header__image" data-aos="zoom-in-left" data-aos-duration="2500">
-          <img src="~/images/pngdoutora.png" alt="Doutora"/>
+    <div class="modal fade" id="sobreModal" tabindex="-1" aria-labelledby="sobreModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sobreModalLabel">Sobre a BeaMedicine</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        A BeaMedicine oferece atendimento humanizado, com foco na prevencao, no diagnostico precoce e no acompanhamento continuo da sua saude.
+                        Nossa equipe trabalha com orientacoes baseadas em boas praticas medicas para promover bem-estar, qualidade de vida e seguranca em cada consulta.
+                    </p>
+                    <p class="mb-0">
+                        Este conteudo e informativo e nao substitui avaliacao clinica individual. Em caso de sintomas persistentes, procure atendimento medico.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
         </div>
+    </div>
+
+    <header class="section__container header__container container-fluid px-3 px-lg-0" id="home">
+        <div class="decore"><img src="~/images/decoracao.png" alt="Decoração"></div>
+
+        <!-- Imagem da doutora -->
+        <div class="header__image text-center" data-aos="zoom-in-left" data-aos-duration="2500">
+            <img class="img-fluid" src="~/images/pngdoutora.png" alt="Doutora" />
+        </div>
+
+        <!-- Conteúdo textual -->
         <div class="header__content">
-            <h1 data-aos="fade-right" data-aos-duration="1500" data-aos-delay="700">A sua saúde é a nossa maior preocupação!</h1>
-            <p class="section__description">A BeaMedicine é uma clínica médica que se preocupa com a saúde e bem-estar de seus pacientes. Nossa equipe de profissionais altamente qualificados está sempre pronta para oferecer o melhor atendimento possível. Site sendo desenvolvido por <a href="https://github.com/opedrvisk" target="_blank">Pedrovisk</a>.           
+
+            <!-- Trust badges -->
+            <div class="trust-badges" data-aos="fade-right" data-aos-duration="1500" data-aos-delay="400">
+                <span class="trust-badge"><i class="ri-heart-pulse-line"></i> Saúde da Mulher</span>
+                <span class="trust-badge"><i class="ri-star-fill"></i> 4.9/5 Avaliações</span>
+            </div>
+
+            <h1 data-aos="fade-right" data-aos-duration="1500" data-aos-delay="600">
+                Acolhimento e excelência médica em cada fase da vida
+                <span style="color: #DFA7B9;">feminina.</span>
+            </h1>
+
+            <p class="section__description mb-0" data-aos="fade-right" data-aos-duration="1500" data-aos-delay="750">
+                Idealizamos a BeaMedicine porque acreditamos que a saúde da mulher exige mais do que consultas de rotina. Exige sensibilidade, escuta e dedicação exclusiva. Nossa missão é oferecer um atendimento médico humanizado que acompanhe o seu ritmo e as suas fases, transformando o cuidado com a sua saúde em uma experiência de acolhimento e respeito.
             </p>
-            <form asp-action="Index" asp-controller="Home" method="get"  data-aos="fade-up" data-aos-duration="1500" data-aos-delay="1100">
+
+            <!-- Stats -->
+            <div class="header__stats" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="900">
+                <div class="stat">
+                    <span class="stat__number">+500</span>
+                    <span class="stat__label">Pacientes atendidas</span>
+                </div>
+                <div class="stat__sep"></div>
+                <div class="stat">
+                    <span class="stat__number">8</span>
+                    <span class="stat__label">Especialidades</span>
+                </div>
+                <div class="stat__sep"></div>
+                <div class="stat">
+                    <span class="stat__number">5+</span>
+                    <span class="stat__label">Anos de atuação</span>
+                </div>
+            </div>
+
+            <!-- Dual CTA -->
+            <div class="header__ctas" data-aos="fade-right" data-aos-duration="1500" data-aos-delay="1050">
+                <a href="@Url.Action("Index", "Login")" class="bm-btn cta-primary">
+                    Agendar Consulta
+                    <span><i class="ri-calendar-check-line"></i></span>
+                </a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#sobreModal" class="bm-btn cta-secondary">
+                    Conheça a Clínica
+                    <span><i class="ri-play-circle-line"></i></span>
+                </a>
+            </div>
+
+            <!-- Widget de localização -->
+            <form class="bg-white rounded-4 shadow-sm" asp-action="Index" asp-controller="Home" method="get" data-aos="fade-up" data-aos-duration="1500" data-aos-delay="1250">
                 <div class="input__group">
                     <label for="location">
                         <span><i class="ri-map-pin-line"></i></span> Localização
                     </label>
-                    <input
-                     type="text"
-                     id="location"
-                     name="localizacao"
-                     placeholder="Rua Gusteko Plêiades, 725"/>
+                    <input class="form-control border-0 p-0 shadow-none"
+                           type="text"
+                           id="location"
+                           name="localizacao"
+                           placeholder="Rua Gusteko Plêiades, 725" />
                 </div>
                 <div class="input__group">
                     <label for="data">
                         <span><i class="ri-calendar-line"></i></span> Funcionamento
                     </label>
-                    <input
-                     type="text"
-                     id="data"
-                     name="funcionamento"
-                     placeholder="Estamos abertos 24h"/>
-                    </div>
-                    <button class="btn" type="submit">
-                      <i class="ri-search-line"></i>
-                    </button>
+                    <input class="form-control border-0 p-0 shadow-none"
+                           type="text"
+                           id="data"
+                           name="funcionamento"
+                           placeholder="Estamos abertos 24h" />
+                </div>
+                <button class="bm-btn bm-btn--dark" type="submit">
+                    <i class="ri-search-line"></i>
+                </button>
             </form>
         </div>
-      </header>
-      
+    </header>
+
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>
-      AOS.init({offset:0});
+        AOS.init({offset:0});
     </script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/navigation.js" asp-append-version="true"></script>
 </body>
 </html>

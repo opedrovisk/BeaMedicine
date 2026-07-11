@@ -1,0 +1,171 @@
+@{
+    Layout = null;
+    ViewBag.Title = "Login";
+
+    var loginApiEndpoint = Url.Content("~/api/auth/login");
+    var registerUrl = Url.Action("Register", "Login") ?? "/login/register";
+    var forgotPasswordUrl = Url.Content("~/account/forgot-password");
+    var postLoginRedirectUrl = Url.Action("Index", "Home") ?? "/";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<div id="app-login" class="auth-page d-flex justify-content-center align-items-center" v-cloak>
+    <div class="auth-panel">
+
+        <!-- Lado esquerdo: ilustração -->
+        <div class="auth-illustration">
+            <img src="~/images/systemlogo.png" alt="Ilustração medicina" />
+        </div>
+
+        <!-- Divisor vertical -->
+        <div class="auth-divider"></div>
+
+        <!-- Lado direito: formulário -->
+        <div class="auth-form-side">
+            <h2 class="auth-title">Olá! Acesse sua conta.</h2>
+
+            <div class="alert login-error" role="alert" v-if="serverError">
+                {{ serverError }}
+            </div>
+
+            <form v-on:submit.prevent="submitLogin" novalidate>
+                <div class="form-group">
+                    <div class="input-wrap">
+                        <i class="far fa-user input-icon"></i>
+                        <input type="text" id="username" v-model.trim="login.username" class="form-control login-input"
+                               :class="{ 'is-invalid': touched.username && !login.username }"
+                               v-on:blur="touched.username = true" placeholder="Usuario" autocomplete="username" required />
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.username && !login.username">
+                        O usuario e obrigatorio.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" v-model="login.password" class="form-control login-input"
+                               :class="{ 'is-invalid': touched.password && !login.password }"
+                               v-on:blur="touched.password = true" placeholder="Senha" autocomplete="current-password"
+                               required />
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.password && !login.password">
+                        A senha e obrigatoria.
+                    </div>
+                </div>
+
+                <div class="remember-row">
+                    <label class="remember-label" for="rememberMe">
+                        <input id="rememberMe" type="checkbox" v-model="login.rememberMe" />
+                        Lembrar de mim
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-auth" :disabled="isSubmitting">
+                    {{ isSubmitting ? 'CARREGANDO...' : 'ENTRAR' }}
+                </button>
+            </form>
+
+            <div class="auth-links mt-3">
+                <a :href="forgotPasswordUrl" class="forgot-link">Esqueceu sua senha?</a>
+                <br />
+                <a :href="registerUrl" class="signup-link">Novo por aqui? <strong>Cadastre-se</strong></a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+    data() {
+    return {
+    loginApiEndpoint: '@loginApiEndpoint',
+    registerUrl: '@registerUrl',
+    forgotPasswordUrl: '@forgotPasswordUrl',
+    postLoginRedirectUrl: '@postLoginRedirectUrl',
+    login: {
+    username: '',
+    password: '',
+    rememberMe: true
+    },
+    touched: {
+    username: false,
+    password: false
+    },
+    isSubmitting: false,
+    serverError: ''
+    };
+    },
+    methods: {
+    validateForm() {
+    this.touched.username = true;
+    this.touched.password = true;
+    return Boolean(this.login.username && this.login.password);
+    },
+    getErrorMessage(error) {
+    const responseData = error?.response?.data;
+    const message = responseData?.message || responseData?.title;
+    return message || 'Nao foi possivel autenticar. Verifique suas credenciais.';
+    },
+    async submitLogin() {
+    this.serverError = '';
+
+    if (!this.validateForm()) {
+    this.serverError = 'Preencha username e senha para continuar.';
+    return;
+    }
+
+    this.isSubmitting = true;
+
+    try {
+    const response = await axios.post(this.loginApiEndpoint, {
+    username: this.login.username,
+    password: this.login.password,
+    rememberMe: this.login.rememberMe
+    }, {
+    headers: {
+    Accept: 'application/json'
+    }
+    });
+
+    const authResponse = response?.data || {};
+    const accessToken = authResponse.accessToken || authResponse.token;
+
+    if (!accessToken) {
+    this.serverError = 'A API respondeu sem access token.';
+    return;
+    }
+
+    const authData = {
+    accessToken: accessToken,
+    refreshToken: authResponse.refreshToken || null,
+    expiresAt: authResponse.expiresAt || null,
+    user: authResponse.user || null,
+    rememberMe: this.login.rememberMe
+    };
+
+    const primaryStorage = this.login.rememberMe ? localStorage : sessionStorage;
+    const secondaryStorage = this.login.rememberMe ? sessionStorage : localStorage;
+
+    secondaryStorage.removeItem('beaMedicine.auth');
+    primaryStorage.setItem('beaMedicine.auth', JSON.stringify(authData));
+
+    window.location.href = this.postLoginRedirectUrl;
+    } catch (error) {
+    this.serverError = this.getErrorMessage(error);
+    } finally {
+    this.isSubmitting = false;
+    }
+    }
+    }
+    }).mount('#app-login');
+</script>
