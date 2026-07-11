@@ -12,7 +12,6 @@
     <Folder Include="Views\Doctor\" />
     <Folder Include="Views\Appointment\" />
     <Folder Include="Views\Patient\" />
-    <Folder Include="wwwroot\Images\" />
   </ItemGroup>
 
   <ItemGroup>

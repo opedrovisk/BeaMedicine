@@ -41,7 +41,6 @@ C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\li
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\jquery\dist\jquery.min.map
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\images\undraw_medicine_hqqg.svg
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\jquery-validation\dist\additional-methods.js
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
@@ -67,9 +66,11 @@ wwwroot\css\auth.css
 wwwroot\css\homepage.css
 wwwroot\favicon.ico
 wwwroot\images\decoracao.png
+wwwroot\images\extendsystemlogo.png
+wwwroot\images\minisystemlogo.png
 wwwroot\images\pngdoutora.png
+wwwroot\images\systemlogo.png
 wwwroot\images\undraw_medical-research_pze7.svg
-wwwroot\images\undraw_medicine_hqqg.svg
 wwwroot\js\navigation.js
 wwwroot\lib\bootstrap\LICENSE
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
