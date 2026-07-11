@@ -1,5 +1,5 @@
-﻿using BeaMedicine.Core.Entities;
-using BeaMedicine.Core.Interfaces;
+﻿using BeaMedicine.Domain.Entities;
+using BeaMedicine.Domain.Interfaces;
 using BeaMedicine.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System;

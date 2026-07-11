@@ -8,15 +8,15 @@
     ".NETCoreApp,Version=v10.0": {
       "BeaMedicine.Application/1.0.0": {
         "dependencies": {
-          "BeaMedicine.Core": "1.0.0"
+          "BeaMedicine.Domain": "1.0.0"
         },
         "runtime": {
           "BeaMedicine.Application.dll": {}
         }
       },
-      "BeaMedicine.Core/1.0.0": {
+      "BeaMedicine.Domain/1.0.0": {
         "runtime": {
-          "BeaMedicine.Core.dll": {
+          "BeaMedicine.Domain.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
           }
@@ -30,7 +30,7 @@
       "serviceable": false,
       "sha512": ""
     },
-    "BeaMedicine.Core/1.0.0": {
+    "BeaMedicine.Domain/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

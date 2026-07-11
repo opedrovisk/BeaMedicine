@@ -8,7 +8,7 @@
     ".NETCoreApp,Version=v10.0": {
       "BeaMedicine.Infrastructure/1.0.0": {
         "dependencies": {
-          "BeaMedicine.Core": "1.0.0",
+          "BeaMedicine.Domain": "1.0.0",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "10.0.2",
           "Microsoft.EntityFrameworkCore": "10.0.2",
           "Microsoft.EntityFrameworkCore.SqlServer": "10.0.2",
@@ -1034,9 +1034,9 @@
           }
         }
       },
-      "BeaMedicine.Core/1.0.0": {
+      "BeaMedicine.Domain/1.0.0": {
         "runtime": {
-          "BeaMedicine.Core.dll": {
+          "BeaMedicine.Domain.dll": {
             "assemblyVersion": "1.0.0.0",
             "fileVersion": "1.0.0.0"
           }
@@ -1505,7 +1505,7 @@
       "path": "system.security.cryptography.protecteddata/9.0.4",
       "hashPath": "system.security.cryptography.protecteddata.9.0.4.nupkg.sha512"
     },
-    "BeaMedicine.Core/1.0.0": {
+    "BeaMedicine.Domain/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

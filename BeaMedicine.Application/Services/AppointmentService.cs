@@ -1,8 +1,8 @@
 ﻿using BeaMedicine.Application.DTOs;
 using BeaMedicine.Application.Interfaces;
-using BeaMedicine.Core.Entities;
-using BeaMedicine.Core.Exceptions;
-using BeaMedicine.Core.Interfaces;
+using BeaMedicine.Domain.Entities;
+using BeaMedicine.Domain.Exceptions;
+using BeaMedicine.Domain.Interfaces;
 
 namespace BeaMedicine.Application.Services
 {

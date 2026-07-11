@@ -1433,14 +1433,14 @@
           "buildTransitive/net8.0/_._": {}
         }
       },
-      "BeaMedicine.Core/1.0.0": {
+      "BeaMedicine.Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "compile": {
-          "bin/placeholder/BeaMedicine.Core.dll": {}
+          "bin/placeholder/BeaMedicine.Domain.dll": {}
         },
         "runtime": {
-          "bin/placeholder/BeaMedicine.Core.dll": {}
+          "bin/placeholder/BeaMedicine.Domain.dll": {}
         }
       }
     }
@@ -4093,15 +4093,15 @@
         "useSharedDesignerContext.txt"
       ]
     },
-    "BeaMedicine.Core/1.0.0": {
+    "BeaMedicine.Domain/1.0.0": {
       "type": "project",
-      "path": "../BeaMedicine.Core/BeaMedicine.Core.csproj",
-      "msbuildProject": "../BeaMedicine.Core/BeaMedicine.Core.csproj"
+      "path": "../BeaMedicine.Domain/BeaMedicine.Domain.csproj",
+      "msbuildProject": "../BeaMedicine.Domain/BeaMedicine.Domain.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net10.0": [
-      "BeaMedicine.Core >= 1.0.0",
+      "BeaMedicine.Domain >= 1.0.0",
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore >= 10.0.2",
       "Microsoft.EntityFrameworkCore >= 10.0.2",
       "Microsoft.EntityFrameworkCore.SqlServer >= 10.0.2",
@@ -4141,8 +4141,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\BeaMedicine.Core.csproj": {
-              "projectPath": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Core\\BeaMedicine.Core.csproj"
+            "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Domain\\BeaMedicine.Domain.csproj": {
+              "projectPath": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Domain\\BeaMedicine.Domain.csproj"
             }
           }
         }

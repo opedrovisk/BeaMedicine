@@ -1,4 +1,4 @@
-﻿using BeaMedicine.Core.Entities;
+﻿using BeaMedicine.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;

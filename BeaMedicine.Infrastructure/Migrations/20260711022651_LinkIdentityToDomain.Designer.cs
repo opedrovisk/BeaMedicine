@@ -25,7 +25,7 @@ namespace BeaMedicine.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("BeaMedicine.Core.Entities.Appointment", b =>
+            modelBuilder.Entity("BeaMedicine.Domain.Entities.Appointment", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -58,7 +58,7 @@ namespace BeaMedicine.Infrastructure.Migrations
                     b.ToTable("Appointments", (string)null);
                 });
 
-            modelBuilder.Entity("BeaMedicine.Core.Entities.User", b =>
+            modelBuilder.Entity("BeaMedicine.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -307,9 +307,9 @@ namespace BeaMedicine.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("BeaMedicine.Core.Entities.Doctor", b =>
+            modelBuilder.Entity("BeaMedicine.Domain.Entities.Doctor", b =>
                 {
-                    b.HasBaseType("BeaMedicine.Core.Entities.User");
+                    b.HasBaseType("BeaMedicine.Domain.Entities.User");
 
                     b.Property<string>("Speciality")
                         .IsRequired()
@@ -318,29 +318,29 @@ namespace BeaMedicine.Infrastructure.Migrations
                     b.HasDiscriminator().HasValue("Doctor");
                 });
 
-            modelBuilder.Entity("BeaMedicine.Core.Entities.Patient", b =>
+            modelBuilder.Entity("BeaMedicine.Domain.Entities.Patient", b =>
                 {
-                    b.HasBaseType("BeaMedicine.Core.Entities.User");
+                    b.HasBaseType("BeaMedicine.Domain.Entities.User");
 
                     b.HasDiscriminator().HasValue("Patient");
                 });
 
-            modelBuilder.Entity("BeaMedicine.Core.Entities.Recepcionist", b =>
+            modelBuilder.Entity("BeaMedicine.Domain.Entities.Recepcionist", b =>
                 {
-                    b.HasBaseType("BeaMedicine.Core.Entities.User");
+                    b.HasBaseType("BeaMedicine.Domain.Entities.User");
 
                     b.HasDiscriminator().HasValue("Recepcionist");
                 });
 
-            modelBuilder.Entity("BeaMedicine.Core.Entities.Appointment", b =>
+            modelBuilder.Entity("BeaMedicine.Domain.Entities.Appointment", b =>
                 {
-                    b.HasOne("BeaMedicine.Core.Entities.Doctor", null)
+                    b.HasOne("BeaMedicine.Domain.Entities.Doctor", null)
                         .WithMany()
                         .HasForeignKey("DoctorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("BeaMedicine.Core.Entities.Patient", null)
+                    b.HasOne("BeaMedicine.Domain.Entities.Patient", null)
                         .WithMany()
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Restrict)

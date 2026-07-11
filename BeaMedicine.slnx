@@ -1,6 +1,7 @@
 <Solution>
+  <Project Path="BeaMedicine.Domain/BeaMedicine.Domain.csproj" Id="cd2f5a34-3800-43e5-8d13-052124c3f207" />
   <Project Path="BeaMedicine.Application/BeaMedicine.Application.csproj" Id="b3d9229b-b7f2-4e71-bff5-d49095889913" />
-  <Project Path="BeaMedicine.Core/BeaMedicine.Core.csproj" Id="cd2f5a34-3800-43e5-8d13-052124c3f207" />
   <Project Path="BeaMedicine.Infrastructure/BeaMedicine.Infrastructure.csproj" Id="10f3bcee-fe19-420e-95b7-6590f5997dcc" />
+  <Project Path="BeaMedicine.API/BeaMedicine.API.csproj" Id="a1b2c3d4-e5f6-7890-abcd-ef1234567890" />
   <Project Path="BeaMedicine.Web/BeaMedicine.Web.csproj" Id="2c02bccd-f44f-4749-b503-3fa2ff1210b1" />
 </Solution>

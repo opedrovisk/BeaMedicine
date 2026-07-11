@@ -1,8 +1,8 @@
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\bin\Debug\net10.0\BeaMedicine.Application.deps.json
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\bin\Debug\net10.0\BeaMedicine.Application.dll
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\bin\Debug\net10.0\BeaMedicine.Application.pdb
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\bin\Debug\net10.0\BeaMedicine.Core.dll
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\bin\Debug\net10.0\BeaMedicine.Core.pdb
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\bin\Debug\net10.0\BeaMedicine.Domain.dll
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\bin\Debug\net10.0\BeaMedicine.Domain.pdb
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\obj\Debug\net10.0\BeaMedicine.Application.csproj.AssemblyReference.cache
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\obj\Debug\net10.0\BeaMedicine.Application.GeneratedMSBuildEditorConfig.editorconfig
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Application\obj\Debug\net10.0\BeaMedicine.Application.AssemblyInfoInputs.cache
