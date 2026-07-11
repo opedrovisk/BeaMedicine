@@ -20,6 +20,8 @@ namespace BeaMedicine.Core.Entities
 
         protected User() { }
 
+        public string IdentityUserId { get; protected set; }
+
 
     }
 }

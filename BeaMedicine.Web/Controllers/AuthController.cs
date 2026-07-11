@@ -1,6 +1,9 @@
+using BeaMedicine.Core.Entities;
+using BeaMedicine.Infrastructure.Data;
 using BeaMedicine.Web.Models.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -15,53 +18,92 @@ public class AuthController : ControllerBase
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly IConfiguration _configuration;
+    private readonly AppDbContext _context; 
 
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        AppDbContext context)       
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _configuration = configuration;
+        _context = context;       
     }
 
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         if (!ModelState.IsValid)
-        {
             return ValidationProblem(ModelState);
-        }
 
         var usernameInUse = await _userManager.FindByNameAsync(request.Username);
         if (usernameInUse is not null)
-        {
             return Conflict(new { message = "Username ja cadastrado." });
-        }
 
         var emailInUse = await _userManager.FindByEmailAsync(request.Email);
         if (emailInUse is not null)
-        {
             return Conflict(new { message = "Email ja cadastrado." });
-        }
 
-        var user = new IdentityUser
+        var identityUser = new IdentityUser
         {
             UserName = request.Username,
             Email = request.Email,
             EmailConfirmed = true
         };
 
-        var result = await _userManager.CreateAsync(user, request.Password);
+        var result = await _userManager.CreateAsync(identityUser, request.Password);
         if (!result.Succeeded)
-        {
             return BadRequest(new
             {
                 message = "Nao foi possivel cadastrar o usuario.",
                 errors = result.Errors.Select(e => e.Description)
             });
+
+        await _userManager.AddToRoleAsync(identityUser, request.Role);
+
+        switch (request.Role)
+        {
+            case "Doctor":
+                if (!Enum.TryParse<FemaleSpeciality>(request.Speciality, out var speciality))
+                    return BadRequest(new { message = "Especialidade invalida." });
+
+                var doctor = new Doctor(
+                    request.Name,
+                    request.Email,
+                    request.PhoneNumber,
+                    request.BirthDate,
+                    request.CEP,
+                    speciality,
+                    identityUser.Id);
+                _context.Doctors.Add(doctor);
+                break;
+
+            case "Recepcionist":
+                var recepcionist = new Recepcionist(
+                    request.Name,
+                    request.Email,
+                    request.PhoneNumber,
+                    request.BirthDate,
+                    request.CEP,
+                    identityUser.Id);      
+                _context.Recepcionists.Add(recepcionist);
+                break;
+
+            default: 
+                var patient = new Patient(
+                    request.Name,
+                    request.Email,
+                    request.PhoneNumber,
+                    request.BirthDate,
+                    request.CEP,
+                    identityUser.Id);   
+                _context.Patients.Add(patient);
+                break;
         }
+
+        await _context.SaveChangesAsync();
 
         return Ok(new { message = "Cadastro realizado com sucesso." });
     }
@@ -88,7 +130,8 @@ public class AuthController : ControllerBase
             return Unauthorized(new { message = "Credenciais invalidas." });
         }
 
-        var (accessToken, expiresAtUtc) = GenerateJwtToken(user, request.RememberMe);
+        var roles = await _userManager.GetRolesAsync(user);
+        var (accessToken, expiresAtUtc) = GenerateJwtToken(user, request.RememberMe, roles);
 
         return Ok(new
         {
@@ -103,7 +146,7 @@ public class AuthController : ControllerBase
         });
     }
 
-    private (string Token, DateTime ExpiresAtUtc) GenerateJwtToken(IdentityUser user, bool rememberMe)
+    private (string Token, DateTime ExpiresAtUtc) GenerateJwtToken(IdentityUser user, bool rememberMe, IList<string> roles)
     {
         var jwtSection = _configuration.GetSection("Jwt");
         var key = jwtSection["Key"] ?? throw new InvalidOperationException("Jwt:Key nao configurada.");
@@ -119,6 +162,9 @@ public class AuthController : ControllerBase
             new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+
+        foreach (var role in roles)
+            claims.Add(new Claim(ClaimTypes.Role, role));
 
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);

@@ -597,5 +597,5 @@ C:\Users\Pedrovisk\Downloads\BeaMedicine_updated\BeaMedicine\BeaMedicine.Web\obj
 C:\Users\Pedrovisk\Downloads\BeaMedicine_updated\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\BeaMedicine.Web.genruntimeconfig.cache
 C:\Users\Pedrovisk\Downloads\BeaMedicine_updated\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\ref\BeaMedicine.Web.dll
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\v5mfogrk3q-{0}-h02ex5ezi9-h02ex5ezi9.gz
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\9cqiutxgw5-{0}-epon7ch5mf-epon7ch5mf.gz
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\xtoloqdlj3-{0}-54icc16v2f-54icc16v2f.gz
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\9cqiutxgw5-{0}-5z30icnwrb-5z30icnwrb.gz
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\xtoloqdlj3-{0}-sqjfbcp671-sqjfbcp671.gz

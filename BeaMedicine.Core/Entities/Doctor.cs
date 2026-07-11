@@ -7,7 +7,7 @@ namespace BeaMedicine.Core.Entities
 {
     public class Doctor : User
     {
-        public string Speciality { get; protected set; }
+        public FemaleSpeciality Speciality { get; protected set; }
 
         protected Doctor() { }
 
@@ -17,7 +17,8 @@ namespace BeaMedicine.Core.Entities
             string phoneNumber,
             DateTime birthDate,
             string cep,
-            string speciality)
+            FemaleSpeciality speciality,
+            string identityUserId)
         {
             Id = Guid.NewGuid();
             Name = name;
@@ -26,6 +27,7 @@ namespace BeaMedicine.Core.Entities
             BirthDate = birthDate;
             CEP = cep;
             Speciality = speciality;
+            IdentityUserId = identityUserId;
         }
     }
 }

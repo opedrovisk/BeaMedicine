@@ -20,4 +20,25 @@ public class RegisterRequest
     [Required]
     [Compare(nameof(Password))]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(150)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(20)]
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    [Required]
+    public DateTime BirthDate { get; set; }
+
+    [Required]
+    [StringLength(10)]
+    public string CEP { get; set; } = string.Empty;
+
+    public string? Speciality { get; set; }
+
+    [Required]
+    [RegularExpression("Patient|Doctor|Recepcionist")]
+    public string Role { get; set; } = "Patient";
 }

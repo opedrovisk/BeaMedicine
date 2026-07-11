@@ -33,6 +33,10 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
                    .HasValue<Doctor>("Doctor")
                    .HasValue<Patient>("Patient")
                    .HasValue<Recepcionist>("Recepcionist");
+
+            builder.Property(u => u.IdentityUserId)
+                   .IsRequired()
+                   .HasMaxLength(450); 
         }
     }
 }

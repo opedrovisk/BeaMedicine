@@ -13,7 +13,8 @@ namespace BeaMedicine.Core.Entities
             string email,
             string phoneNumber,
             DateTime birthDate,
-            string cep)
+            string cep,
+            string identityUserId)
         {
             Id = Guid.NewGuid();
             Name = name;
@@ -21,6 +22,7 @@ namespace BeaMedicine.Core.Entities
             PhoneNumber = phoneNumber;
             BirthDate = birthDate;
             CEP = cep;
+            IdentityUserId = identityUserId;
         }
 
     }
