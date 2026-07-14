@@ -2,15 +2,18 @@
     Layout = null;
     ViewBag.Title = "Cadastro";
 
-    var registerApiEndpoint = Url.Content("~/api/auth/register");
+    var registerApiEndpoint = "https://localhost:7001/api/auth/register";
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
 <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
 
 <div id="app-register" class="auth-page d-flex justify-content-center align-items-center" v-cloak>
     <div class="auth-panel">
@@ -34,7 +37,7 @@
                         <i class="fas fa-user-nurse"></i>Paciente
                     </button>
                     <button type="button" class="role-tab" v-bind:class="{ active: form.role === 'Doctor' }" v-on:click="form.role = 'Doctor'">
-                        <i class="fas fa-user-md"></i>Médico
+                        <i class="fas fa-user-md"></i>Médica
                     </button>
                     <button type="button" class="role-tab" v-bind:class="{ active: form.role === 'Recepcionist' }" v-on:click="form.role = 'Recepcionist'">
                         <i class="fas fa-user-tie"></i>Recepção
@@ -81,9 +84,10 @@
                     <div class="form-group">
                         <div class="input-wrap">
                             <i class="fas fa-phone-alt input-icon"></i>
-                            <input type="tel" id="phoneNumber" v-model.trim="form.phoneNumber" class="form-control login-input"
+                            <input type="tel" id="phoneNumber" v-model="form.phoneNumber" class="form-control login-input"
                                    :class="{ 'is-invalid': touched.phoneNumber && !form.phoneNumber }"
-                                   v-on:blur="touched.phoneNumber = true" placeholder="Telefone" autocomplete="tel" required />
+                                   v-on:input="onPhoneInput" v-on:blur="touched.phoneNumber = true"
+                                   placeholder="Telefone" autocomplete="tel" maxlength="15" required />
                         </div>
                         <div class="invalid-feedback" v-if="touched.phoneNumber && !form.phoneNumber">
                             O telefone e obrigatorio.
@@ -93,9 +97,9 @@
                     <div class="form-group">
                         <div class="input-wrap">
                             <i class="far fa-calendar-alt input-icon"></i>
-                            <input type="date" id="birthDate" v-model="form.birthDate" class="form-control login-input"
+                            <input type="text" id="birthDate" ref="birthDateInput" class="form-control login-input"
                                    :class="{ 'is-invalid': touched.birthDate && !form.birthDate }"
-                                   v-on:blur="touched.birthDate = true" required />
+                                   placeholder="Dt. nasc." autocomplete="off" readonly required />
                         </div>
                         <div class="invalid-feedback" v-if="touched.birthDate && !form.birthDate">
                             Informe a data de nascimento.
@@ -106,9 +110,9 @@
                 <div class="form-group">
                     <div class="input-wrap">
                         <i class="fas fa-map-marker-alt input-icon"></i>
-                        <input type="text" id="cep" v-model.trim="form.cep" class="form-control login-input"
+                        <input type="text" id="cep" v-model="form.cep" class="form-control login-input"
                                :class="{ 'is-invalid': touched.cep && !form.cep }"
-                               v-on:blur="touched.cep = true" placeholder="CEP" maxlength="9" required />
+                               v-on:input="onCepInput" v-on:blur="touched.cep = true" placeholder="CEP" maxlength="9" required />
                     </div>
                     <div class="invalid-feedback" v-if="touched.cep && !form.cep">
                         O CEP e obrigatorio.
@@ -221,6 +225,31 @@
     };
     },
     methods: {
+    maskPhone(value) {
+    const digits = value.replace(/\D/g, '').slice(0, 11);
+
+    if (digits.length <= 10) {
+    // fixo: (00) 0000-0000
+    return digits
+    .replace(/^(\d{2})(\d)/, '($1) $2')
+    .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+
+    // celular: (00) 00000-0000
+    return digits
+    .replace(/^(\d{2})(\d)/, '($1) $2')
+    .replace(/(\d{5})(\d)/, '$1-$2');
+    },
+    onPhoneInput(event) {
+    this.form.phoneNumber = this.maskPhone(event.target.value);
+    },
+    maskCep(value) {
+    const digits = value.replace(/\D/g, '').slice(0, 8);
+    return digits.replace(/^(\d{5})(\d)/, '$1-$2');
+    },
+    onCepInput(event) {
+    this.form.cep = this.maskCep(event.target.value);
+    },
     validateForm() {
     Object.keys(this.touched).forEach(field => this.touched[field] = true);
 
@@ -287,6 +316,25 @@
     this.isSubmitting = false;
     }
     }
+    },
+    mounted() {
+    this.birthDatePicker = flatpickr(this.$refs.birthDateInput, {
+    locale: 'pt',
+    dateFormat: 'd/m/Y',
+    maxDate: 'today',
+    disableMobile: true,
+    monthSelectorType: 'static',
+    onChange: (selectedDates) => {
+    const date = selectedDates[0];
+    this.form.birthDate = date
+    ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    : '';
+    this.touched.birthDate = true;
+    },
+    onClose: () => {
+    this.touched.birthDate = true;
+    }
+    });
     }
     }).mount('#app-register');
 </script>

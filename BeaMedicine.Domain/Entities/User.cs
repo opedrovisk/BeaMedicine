@@ -18,10 +18,24 @@ namespace BeaMedicine.Domain.Entities
 
         public string CEP { get; protected set; }
 
+        public string? ProfilePictureUrl { get; protected set; }
+
         protected User() { }
 
         public string IdentityUserId { get; protected set; }
 
+        public void UpdateProfile(string name, string phoneNumber, string cep, DateTime birthDate)
+        {
+            Name = name;
+            PhoneNumber = phoneNumber;
+            CEP = cep;
+            BirthDate = birthDate;
+        }
+
+        public void SetProfilePicture(string? profilePictureUrl)
+        {
+            ProfilePictureUrl = profilePictureUrl;
+        }
 
     }
 }

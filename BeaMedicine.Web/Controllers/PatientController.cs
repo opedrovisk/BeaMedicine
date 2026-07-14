@@ -9,5 +9,11 @@ namespace BeaMedicine.Web.Controllers
         {
             return View();
         }
+
+        [HttpGet]
+        public IActionResult Profile()
+        {
+            return View();
+        }
     }
 }

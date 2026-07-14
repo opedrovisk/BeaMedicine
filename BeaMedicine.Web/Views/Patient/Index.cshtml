@@ -4,9 +4,11 @@
 
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var profileUrl = Url.Action("Profile", "Patient") ?? "/patient/profile";
     var upcomingApiEndpoint = "https://localhost:7001/api/patient/appointments/upcoming";
     var historyApiEndpoint = "https://localhost:7001/api/patient/appointments/history";
     var doctorsApiEndpoint = "https://localhost:7001/api/patient/doctors";
+    var meApiEndpoint = "https://localhost:7001/api/patient/me";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -19,14 +21,18 @@
 <div id="app-patient" v-cloak>
 
     <nav class="dash-nav">
-        <a class="dash-nav__logo" v-bind:href="homeUrl">BeaMedicine</a>
+        <a class="dash-nav__logo" v-bind:href="homeUrl">
+            <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" />
+        </a>
         <ul class="dash-nav__links">
             <li><a href="#" class="active"><i class="ri-home-5-line"></i> Início</a></li>
             <li><a href="#historico"><i class="ri-history-line"></i> Minhas consultas</a></li>
-            <li><a href="#"><i class="ri-user-line"></i> Perfil</a></li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
         <div class="dash-nav__user">
-            <div class="dash-nav__avatar">{{ initials }}</div>
+            <div class="dash-nav__avatar" v-bind:style="avatarStyle">
+                <span v-if="!profilePictureUrl">{{ initials }}</span>
+            </div>
             <button type="button" class="dash-nav__logout" v-on:click="logout">
                 <i class="ri-logout-box-r-line"></i> Sair
             </button>
@@ -99,114 +105,131 @@
     const { createApp } = Vue;
 
     createApp({
-    data() {
-    return {
-    homeUrl: '@homeUrl',
-    loginUrl: '@loginUrl',
-    upcomingApiEndpoint: '@upcomingApiEndpoint',
-    historyApiEndpoint: '@historyApiEndpoint',
-    doctorsApiEndpoint: '@doctorsApiEndpoint',
-    userName: '',
-    upcoming: [],
-    history: [],
-    doctors: {},
-    isLoadingUpcoming: true,
-    isLoadingHistory: true,
-    statusLabels: {
-    Requested: 'Solicitada',
-    Scheduled: 'Agendada',
-    Confirmed: 'Confirmada',
-    Cancelled: 'Cancelada',
-    Completed: 'Concluída',
-    NoShow: 'Não compareceu'
-    }
-    };
-    },
-    computed: {
-    firstName() {
-    return (this.userName || 'Paciente').split(' ')[0];
-    },
-    initials() {
-    const parts = (this.userName || 'P').trim().split(' ');
-    const first = parts[0]?.[0] || '';
-    const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
-    return (first + last).toUpperCase();
-    },
-    nextAppointment() {
-    return this.upcoming.length > 0 ? this.upcoming[0] : null;
-    }
-    },
-    methods: {
-    getAuth() {
-    const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
-    return raw ? JSON.parse(raw) : null;
-    },
-    authHeaders(token) {
-    return { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
-    },
-    doctorName(appointment) {
-    const doctor = this.doctors[appointment.doctorId];
-    return doctor ? doctor.name : 'Médica a confirmar';
-    },
-    specialityLabel(appointment) {
-    const doctor = this.doctors[appointment.doctorId];
-    return doctor ? doctor.speciality : appointment.description;
-    },
-    statusLabel(status) {
-    return this.statusLabels[status] || status;
-    },
-    statusClass(status) {
-    return 'badge-status--' + status.toLowerCase();
-    },
-    formatDate(value) {
-    const date = new Date(value);
-    return date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'long' })
-    + ' · ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    },
-    async loadDoctors(token) {
-    const response = await axios.get(this.doctorsApiEndpoint, this.authHeaders(token));
-    this.doctors = Object.fromEntries(
-    response.data.map(d => [d.id, d])
-    );
-    },
-    async loadUpcoming(token) {
-    this.isLoadingUpcoming = true;
-    try {
-    const response = await axios.get(this.upcomingApiEndpoint, this.authHeaders(token));
-    this.upcoming = response.data;
-    } finally {
-    this.isLoadingUpcoming = false;
-    }
-    },
-    async loadHistory(token) {
-    this.isLoadingHistory = true;
-    try {
-    const response = await axios.get(this.historyApiEndpoint, this.authHeaders(token));
-    this.history = response.data;
-    } finally {
-    this.isLoadingHistory = false;
-    }
-    },
-    logout() {
-    localStorage.removeItem('beaMedicine.auth');
-    sessionStorage.removeItem('beaMedicine.auth');
-    window.location.href = this.loginUrl;
-    }
-    },
-    async mounted() {
-    const auth = this.getAuth();
-    if (!auth || !auth.accessToken) {
-    window.location.href = this.loginUrl;
-    return;
-    }
+        data() {
+            return {
+                homeUrl: '@homeUrl',
+                loginUrl: '@loginUrl',
+                profileUrl: '@profileUrl',
+                upcomingApiEndpoint: '@upcomingApiEndpoint',
+                historyApiEndpoint: '@historyApiEndpoint',
+                doctorsApiEndpoint: '@doctorsApiEndpoint',
+                meApiEndpoint: '@meApiEndpoint',
+                userName: '',
+                profilePictureUrl: '',
+                upcoming: [],
+                history: [],
+                doctors: {},
+                isLoadingUpcoming: true,
+                isLoadingHistory: true,
+                statusLabels: {
+                    Requested: 'Solicitada',
+                    Scheduled: 'Agendada',
+                    Confirmed: 'Confirmada',
+                    Cancelled: 'Cancelada',
+                    Completed: 'Concluída',
+                    NoShow: 'Não compareceu'
+                }
+            };
+        },
+        computed: {
+            firstName() {
+                return (this.userName || 'Paciente').split(' ')[0];
+            },
+            initials() {
+                const parts = (this.userName || 'P').trim().split(' ');
+                const first = parts[0]?.[0] || '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+                return (first + last).toUpperCase();
+            },
+            avatarStyle() {
+                return this.profilePictureUrl
+                    ? { backgroundImage: `url(${this.profilePictureUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                    : {};
+            },
+            nextAppointment() {
+                return this.upcoming.length > 0 ? this.upcoming[0] : null;
+            }
+        },
+        methods: {
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            authHeaders(token) {
+                return { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
+            },
+            doctorName(appointment) {
+                const doctor = this.doctors[appointment.doctorId];
+                return doctor ? doctor.name : 'Médica a confirmar';
+            },
+            specialityLabel(appointment) {
+                const doctor = this.doctors[appointment.doctorId];
+                return doctor ? doctor.speciality : appointment.description;
+            },
+            statusLabel(status) {
+                return this.statusLabels[status] || status;
+            },
+            statusClass(status) {
+                return 'badge-status--' + status.toLowerCase();
+            },
+            formatDate(value) {
+                const date = new Date(value);
+                return date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'long' })
+                    + ' · ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            },
+            async loadDoctors(token) {
+                const response = await axios.get(this.doctorsApiEndpoint, this.authHeaders(token));
+                this.doctors = Object.fromEntries(
+                    response.data.map(d => [d.id, d])
+                );
+            },
+            async loadUpcoming(token) {
+                this.isLoadingUpcoming = true;
+                try {
+                    const response = await axios.get(this.upcomingApiEndpoint, this.authHeaders(token));
+                    this.upcoming = response.data;
+                } finally {
+                    this.isLoadingUpcoming = false;
+                }
+            },
+            async loadHistory(token) {
+                this.isLoadingHistory = true;
+                try {
+                    const response = await axios.get(this.historyApiEndpoint, this.authHeaders(token));
+                    this.history = response.data;
+                } finally {
+                    this.isLoadingHistory = false;
+                }
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            },
+            async loadProfile(token) {
+                try {
+                    const response = await axios.get(this.meApiEndpoint, this.authHeaders(token));
+                    this.userName = response.data.name || this.userName;
+                    this.profilePictureUrl = response.data.profilePictureUrl || '';
+                } catch (error) {                
+                }
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
 
-    this.userName = auth.user?.name || auth.user?.userName || '';
+            this.userName = auth.user?.name || auth.user?.userName || '';
 
-    await this.loadDoctors(auth.accessToken);
-    await Promise.all([
-    this.loadUpcoming(auth.accessToken),
-    this.loadHistory(auth.accessToken)
-    ]);
-    }
+            await this.loadDoctors(auth.accessToken);
+            await Promise.all([
+                this.loadUpcoming(auth.accessToken),
+                this.loadHistory(auth.accessToken),
+                this.loadProfile(auth.accessToken)
+            ]);
+        }
     }).mount('#app-patient');
 </script>
