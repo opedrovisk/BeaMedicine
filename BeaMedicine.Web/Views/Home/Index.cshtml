@@ -27,7 +27,7 @@
             </div>
         </div>
         <ul class="nav__links list-unstyled mb-0" id="nav-links">
-            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200"><a href="#" data-bs-toggle="modal" data-bs-target="#sobreModal">Sobre</a></li>
+            <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200"><a href="#como-funciona">Como Funciona</a></li>
             <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300"><a href="#especialidades">Especialidades</a></li>
             <li class="nav__ctas" data-aos="fade-left" data-aos-duration="1500" data-aos-delay="400">
                 <a href="@Url.Action("Index", "Login")" class="bm-btn btn-entrar">Entrar</a>
@@ -109,9 +109,9 @@
                     Agendar Consulta
                     <span><i class="ri-calendar-check-line"></i></span>
                 </a>
-                <a href="#" data-bs-toggle="modal" data-bs-target="#sobreModal" class="bm-btn cta-secondary">
-                    Conheça a Clínica
-                    <span><i class="ri-play-circle-line"></i></span>
+                <a href="#especialidades" class="bm-btn cta-secondary">
+                    Ver Especialidades
+                    <span><i class="ri-stethoscope-line"></i></span>
                 </a>
             </div>
 
@@ -143,6 +143,157 @@
             </form>
         </div>
     </header>
+
+    <section class="specialties" id="especialidades">
+        <span class="section-label" data-aos="fade-up">Especialidades</span>
+        <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">Cuidado completo, em cada etapa da sua vida</h2>
+        <div class="specialties__grid">
+            <div class="specialty-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="specialty-card__icon"><i class="ri-women-line"></i></div>
+                <p class="specialty-card__name">Ginecologia</p>
+                <p class="specialty-card__desc">Prevenção e cuidado do sistema reprodutivo feminino.</p>
+            </div>
+            <div class="specialty-card" data-aos="fade-up" data-aos-delay="150">
+                <div class="specialty-card__icon"><i class="ri-parent-line"></i></div>
+                <p class="specialty-card__name">Obstetrícia</p>
+                <p class="specialty-card__desc">Acompanhamento completo da gestação e do parto.</p>
+            </div>
+            <div class="specialty-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="specialty-card__icon"><i class="ri-heart-pulse-line"></i></div>
+                <p class="specialty-card__name">Mastologia</p>
+                <p class="specialty-card__desc">Saúde e prevenção da mama em todas as idades.</p>
+            </div>
+            <div class="specialty-card" data-aos="fade-up" data-aos-delay="250">
+                <div class="specialty-card__icon"><i class="ri-mental-health-line"></i></div>
+                <p class="specialty-card__name">Endocrinologia feminina</p>
+                <p class="specialty-card__desc">Equilíbrio hormonal em cada fase da vida.</p>
+            </div>
+            <div class="specialty-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="specialty-card__icon"><i class="ri-restaurant-line"></i></div>
+                <p class="specialty-card__name">Nutrição feminina</p>
+                <p class="specialty-card__desc">Orientação alimentar pensada para o corpo da mulher.</p>
+            </div>
+            <div class="specialty-card" data-aos="fade-up" data-aos-delay="150">
+                <div class="specialty-card__icon"><i class="ri-chat-heart-line"></i></div>
+                <p class="specialty-card__name">Psicologia feminina</p>
+                <p class="specialty-card__desc">Acolhimento emocional com escuta especializada.</p>
+            </div>
+            <div class="specialty-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="specialty-card__icon"><i class="ri-drop-line"></i></div>
+                <p class="specialty-card__name">Dermatologia feminina</p>
+                <p class="specialty-card__desc">Saúde e cuidado da pele em todas as idades.</p>
+            </div>
+            <div class="specialty-card" data-aos="fade-up" data-aos-delay="250">
+                <div class="specialty-card__icon"><i class="ri-pulse-line"></i></div>
+                <p class="specialty-card__name">Fisioterapia pélvica</p>
+                <p class="specialty-card__desc">Fortalecimento e recuperação do assoalho pélvico.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works" id="como-funciona">
+        <span class="section-label" data-aos="fade-up">Como funciona</span>
+        <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">Agendar é simples</h2>
+        <div class="steps">
+            <div class="step" data-aos="fade-up" data-aos-delay="100">
+                <div class="step__number">1</div>
+                <p class="step__title">Escolha a especialidade</p>
+                <p class="step__desc">Selecione o cuidado que você precisa entre nossas 8 especialidades.</p>
+            </div>
+            <div class="step" data-aos="fade-up" data-aos-delay="200">
+                <div class="step__number">2</div>
+                <p class="step__title">Selecione médico e horário</p>
+                <p class="step__desc">Escolha a profissional e o melhor horário disponível para você.</p>
+            </div>
+            <div class="step" data-aos="fade-up" data-aos-delay="300">
+                <div class="step__number">3</div>
+                <p class="step__title">Receba a confirmação</p>
+                <p class="step__desc">Acompanhe o status da sua solicitação direto pelo sistema.</p>
+            </div>
+            <div class="step" data-aos="fade-up" data-aos-delay="400">
+                <div class="step__number">4</div>
+                <p class="step__title">Compareça e receba o relatório</p>
+                <p class="step__desc">Após a consulta, seu relatório fica disponível na sua conta.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="differentials" id="diferenciais">
+        <div class="differentials__container">
+            <div class="differentials__content" data-aos="fade-right" data-aos-duration="1500">
+                <span class="section-label section-label--start">Por que a BeaMedicine</span>
+                <h2 class="section-title section-title--start">Diferenciais do nosso cuidado</h2>
+                <p class="differentials__intro">
+                    Do primeiro agendamento ao acompanhamento pós-consulta, cuidamos de cada detalhe
+                    para que você se sinta segura, ouvida e bem cuidada.
+                </p>
+                <ul class="differentials__list list-unstyled mb-0">
+                    <li class="differential-item">
+                        <div class="differential-item__icon"><i class="ri-heart-pulse-line"></i></div>
+                        <div>
+                            <p class="differential-item__title">Atendimento humanizado</p>
+                            <p class="differential-item__desc">Escuta atenta e acolhimento em cada consulta, respeitando o seu ritmo.</p>
+                        </div>
+                    </li>
+                    <li class="differential-item">
+                        <div class="differential-item__icon"><i class="ri-smartphone-line"></i></div>
+                        <div>
+                            <p class="differential-item__title">Agendamento online</p>
+                            <p class="differential-item__desc">Marque, reagende ou cancele sua consulta sem sair de casa.</p>
+                        </div>
+                    </li>
+                    <li class="differential-item">
+                        <div class="differential-item__icon"><i class="ri-shield-check-line"></i></div>
+                        <div>
+                            <p class="differential-item__title">Equipe especializada</p>
+                            <p class="differential-item__desc">Profissionais dedicadas exclusivamente à saúde da mulher.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="differentials__map-wrap" data-aos="fade-left" data-aos-duration="1500" data-aos-delay="150">
+                <div class="differentials__map-card">
+                    @await Html.PartialAsync("_BrazilMap")
+                    <p class="differentials__map-caption">Presença em todas as regiões do Brasil</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-banner">
+        <p class="cta-banner__title" data-aos="fade-up">Pronta para cuidar de você?</p>
+        <p class="cta-banner__desc" data-aos="fade-up" data-aos-delay="100">Agende sua consulta em poucos minutos e comece hoje mesmo.</p>
+        <a href="@Url.Action("Register", "Login")" class="bm-btn cta-banner__btn" data-aos="fade-up" data-aos-delay="200">Cadastre-se agora</a>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer__container">
+            <div>
+                <div class="footer__brand">
+                    <img src="~/images/minisystemlogo.png" alt="BeaMedicine" class="footer__brand-img" />
+                    <span class="footer__brand-text">BeaMedicine</span>
+                </div>
+                <p class="footer__desc">Cuidado médico feminino, humanizado e acessível, em cada fase da sua vida.</p>
+            </div>
+            <div>
+                <p class="footer__col-title">Institucional</p>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#sobreModal" class="footer__link">Sobre nós</a>
+                <a href="#especialidades" class="footer__link">Especialidades</a>
+                <a href="#como-funciona" class="footer__link">Como funciona</a>
+            </div>
+            <div>
+                <p class="footer__col-title">Conta</p>
+                <a href="@Url.Action("Index", "Login")" class="footer__link">Entrar</a>
+                <a href="@Url.Action("Register", "Login")" class="footer__link">Cadastrar</a>
+            </div>
+            <div>
+                <p class="footer__col-title">Contato</p>
+                <p class="footer__link">(11) 1271-2712</p>
+                <p class="footer__link">contato@beamedicine.com</p>
+            </div>
+        </div>
+        <p class="footer__bottom">© 2026 BeaMedicine. Todos os direitos reservados.</p>
+    </footer>
 
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>
