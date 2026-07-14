@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BeaMedicine.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6b22859842c84bf8b412caddf51f7f04194f012c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+62911994f7129d8865e49ff2f885de3648154e64")]
 [assembly: System.Reflection.AssemblyProductAttribute("BeaMedicine.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BeaMedicine.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

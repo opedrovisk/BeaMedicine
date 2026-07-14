@@ -23,10 +23,8 @@ C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\scopedcss\bundle\BeaMedicine.Web.styles.css
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\scopedcss\projectbundle\BeaMedicine.Web.bundle.scp.css
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\9cqiutxgw5-{0}-5z30icnwrb-5z30icnwrb.gz
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\xtoloqdlj3-{0}-sqjfbcp671-sqjfbcp671.gz
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\103kr6tigc-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\v5mfogrk3q-{0}-h02ex5ezi9-h02ex5ezi9.gz
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\g8orqr9l1k-{0}-ubxo5c30lg-ubxo5c30lg.gz
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\r8qwzn2o96-{0}-bqjiyaj88i-bqjiyaj88i.gz
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\hcla31naei-{0}-c2jlpeoesf-c2jlpeoesf.gz
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\0x21j4s595-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -99,3 +97,5 @@ C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\BeaMedicine.Web.pdb
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\BeaMedicine.Web.genruntimeconfig.cache
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\ref\BeaMedicine.Web.dll
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\g8orqr9l1k-{0}-os5ntow2al-os5ntow2al.gz
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\obj\Debug\net10.0\compressed\xtoloqdlj3-{0}-scpusvu2ow-scpusvu2ow.gz

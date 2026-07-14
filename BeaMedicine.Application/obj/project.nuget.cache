@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "9hFkpAofD+0=",
+  "dgSpecHash": "SQU9mfKlSg4=",
   "success": true,
   "projectFilePath": "C:\\Users\\Pedrovisk\\Desktop\\things\\studies\\BeaMedicine\\BeaMedicine.Application\\BeaMedicine.Application.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\Pedrovisk\\.nuget\\packages\\automapper\\12.0.1\\automapper.12.0.1.nupkg.sha512"
+  ],
   "logs": []
 }

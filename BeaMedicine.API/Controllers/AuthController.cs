@@ -142,7 +142,8 @@ public class AuthController : ControllerBase
             {
                 id = user.Id,
                 username = user.UserName,
-                email = user.Email
+                email = user.Email,
+                role = roles.FirstOrDefault()
             }
         });
     }

@@ -1,8 +1,11 @@
+using BeaMedicine.API.Validators;
 using BeaMedicine.Application.Interfaces;
 using BeaMedicine.Application.Services;
 using BeaMedicine.Domain.Interfaces;
 using BeaMedicine.Infrastructure.Data;
 using BeaMedicine.Infrastructure.Repositories;
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -65,6 +68,11 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddAutoMapper(typeof(BeaMedicine.Application.Mappings.AppointmentProfile));
+
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
+
 
 var app = builder.Build();
 
