@@ -1,4 +1,6 @@
 wwwroot\css\auth.css
+wwwroot\css\Dashboard.css
+wwwroot\css\homepage.css
 wwwroot\favicon.ico
 wwwroot\images\decoracao.png
 wwwroot\images\extendsystemlogo.png
@@ -67,10 +69,11 @@ wwwroot\lib\jquery\dist\jquery.slim.js
 wwwroot\lib\jquery\dist\jquery.slim.min.js
 wwwroot\lib\jquery\dist\jquery.slim.min.map
 wwwroot\lib\jquery\LICENSE.txt
-wwwroot\css\homepage.css
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\css\auth.css
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\css\homepage.css
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\favicon.ico
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\images\undraw_medical-research_pze7.svg
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\js\navigation.js
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
@@ -130,5 +133,4 @@ C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\li
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\jquery\dist\jquery.slim.min.js
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\jquery\dist\jquery.slim.min.map
 C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\lib\jquery\LICENSE.txt
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\js\navigation.js
-C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\css\homepage.css
+C:\Users\Pedrovisk\Desktop\things\studies\BeaMedicine\BeaMedicine.Web\wwwroot\css\Dashboard.css

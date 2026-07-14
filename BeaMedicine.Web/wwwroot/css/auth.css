@@ -13,8 +13,8 @@
     --input-bg: #fff;
     --input-border: #dde3ec;
     --input-focus: #efc4d0;
-    --text-main: #243044; 
-    --text-soft: #6d778c; 
+    --text-main: #243044;
+    --text-soft: #6d778c;
     --danger: #fde8ed;
     --success: #e9f8ef;
     --placeholder: #9ba8bd;
@@ -130,6 +130,55 @@ html, body {
     margin-bottom: 16px;
 }
 
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.role-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.role-tab {
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: .18s;
+}
+
+    .role-tab i {
+        margin-right: 6px;
+    }
+
+    .role-tab:hover {
+        border-color: var(--input-focus);
+    }
+
+    .role-tab.active {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--text-dark);
+    }
+
+select.login-input {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239eaac0' stroke-width='1.6' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 36px;
+}
+
 .input-wrap {
     position: relative;
 }
@@ -167,7 +216,7 @@ html, body {
 
 .invalid-feedback {
     margin-left: 8px;
-    color: #c0566d; 
+    color: #c0566d;
     font-size: 12px;
     font-weight: 600;
 }
