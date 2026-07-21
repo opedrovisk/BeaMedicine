@@ -1,0 +1,304 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Agendar Consulta";
+
+    var loginUrl = Url.Action("Index", "Login") ?? "/login";
+    var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var dashboardUrl = Url.Action("Index", "Patient") ?? "/patient";
+    var profileUrl = Url.Action("Profile", "Patient") ?? "/patient/profile";
+    var doctorsApiEndpoint = "https://localhost:7001/api/patient/doctors";
+    var appointmentsApiEndpoint = "https://localhost:7001/api/patient/appointments";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+
+<style>
+    /* Essa tela tem seu próprio clima visual — sem a mancha creme de canto usada nas demais */
+    body {
+        background: var(--page-bg);
+    }
+</style>
+
+<div id="app-schedule" v-cloak>
+
+    <nav class="dash-nav">
+        <a class="dash-nav__logo" v-bind:href="homeUrl">
+            <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" />
+        </a>
+        <ul class="dash-nav__links">
+            <li><a v-bind:href="dashboardUrl"><i class="ri-home-5-line"></i> Início</a></li>
+            <li><a v-bind:href="dashboardUrl + '#historico'"><i class="ri-history-line"></i> Minhas consultas</a></li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
+        </ul>
+        <div class="dash-nav__user">
+            <button type="button" class="dash-nav__logout" v-on:click="logout">
+                <i class="ri-logout-box-r-line"></i> Sair
+            </button>
+        </div>
+    </nav>
+
+    <main class="dash-main">
+        <a class="profile-back" v-bind:href="dashboardUrl">
+            <i class="ri-arrow-left-line"></i> Voltar ao painel
+        </a>
+
+        <p class="dash-greeting__name">Agendar consulta</p>
+        <p class="dash-greeting__sub">Leva menos de um minuto.</p>
+
+        <div class="schedule-steps">
+            <div class="schedule-step" v-bind:class="{ 'schedule-step--active': step === 1, 'schedule-step--done': step > 1 }">
+                <span class="schedule-step__number"><i v-if="step > 1" class="ri-check-line"></i><template v-else>1</template></span>
+                <span class="schedule-step__label">Especialidade</span>
+            </div>
+            <div class="schedule-step" v-bind:class="{ 'schedule-step--active': step === 2, 'schedule-step--done': step > 2 }">
+                <span class="schedule-step__number"><i v-if="step > 2" class="ri-check-line"></i><template v-else>2</template></span>
+                <span class="schedule-step__label">Médica</span>
+            </div>
+            <div class="schedule-step" v-bind:class="{ 'schedule-step--active': step === 3 }">
+                <span class="schedule-step__number">3</span>
+                <span class="schedule-step__label">Data e horário</span>
+            </div>
+        </div>
+
+        <div class="schedule-summary" v-if="selectedSpeciality">
+            <button type="button" class="schedule-summary__chip" v-on:click="step = 1">
+                <i v-bind:class="specialtyIcon(selectedSpeciality)"></i>
+                {{ specialityLabel(selectedSpeciality) }}
+                <i class="ri-pencil-line schedule-summary__edit"></i>
+            </button>
+            <button type="button" class="schedule-summary__chip" v-if="selectedDoctor" v-on:click="step = 2">
+                <i class="ri-user-3-line"></i>
+                {{ selectedDoctor.name }}
+                <i class="ri-pencil-line schedule-summary__edit"></i>
+            </button>
+        </div>
+
+        <!-- Passo 1: especialidade -->
+        <section v-show="step === 1" class="dash-card schedule-card">
+            <p class="dash-card__label">Qual cuidado você precisa?</p>
+            <div class="specialty-select-grid">
+                <button type="button"
+                        class="specialty-select-card"
+                        v-for="spec in specialties"
+                        v-bind:key="spec.key"
+                        v-bind:class="{ 'specialty-select-card--active': selectedSpeciality === spec.key }"
+                        v-on:click="chooseSpeciality(spec.key)">
+                    <span class="specialty-select-card__icon"><i v-bind:class="spec.icon"></i></span>
+                    <span class="specialty-select-card__name">{{ spec.label }}</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Passo 2: médica -->
+        <section v-show="step === 2" class="dash-card schedule-card">
+            <p class="dash-card__label">Escolha a médica</p>
+
+            <p v-if="isLoadingDoctors" class="dash-empty">Carregando médicas...</p>
+            <p v-else-if="filteredDoctors.length === 0" class="dash-empty">
+                Nenhuma médica disponível para essa especialidade no momento.
+            </p>
+
+            <div v-else class="doctor-select-list">
+                <button type="button"
+                        class="doctor-select-card"
+                        v-for="doctor in filteredDoctors"
+                        v-bind:key="doctor.id"
+                        v-bind:class="{ 'doctor-select-card--active': selectedDoctorId === doctor.id }"
+                        v-on:click="selectedDoctorId = doctor.id">
+                    <span class="doctor-select-card__avatar"><i class="ri-user-3-line"></i></span>
+                    <span>
+                        <span class="doctor-select-card__name">{{ doctor.name }}</span>
+                        <span class="doctor-select-card__speciality">{{ specialityLabel(doctor.speciality) }}</span>
+                    </span>
+                    <i v-if="selectedDoctorId === doctor.id" class="ri-checkbox-circle-fill doctor-select-card__check"></i>
+                </button>
+            </div>
+
+            <div class="step-actions">
+                <button type="button" class="step-back" v-on:click="step = 1">Voltar</button>
+                <button type="button" class="btn-auth" style="max-width:220px;" v-bind:disabled="!selectedDoctorId" v-on:click="step = 3">
+                    Continuar
+                </button>
+            </div>
+        </section>
+
+        <!-- Passo 3: data, horário e detalhes -->
+        <section v-show="step === 3" class="dash-card schedule-card">
+            <p class="dash-card__label">Data, horário e detalhes</p>
+
+            <div class="form-group">
+                <div class="input-wrap">
+                    <i class="far fa-calendar-alt input-icon"></i>
+                    <input type="text" ref="dateInput" class="form-control login-input"
+                           placeholder="Data e horário" autocomplete="off" readonly required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="input-wrap">
+                    <i class="far fa-file-alt input-icon"></i>
+                    <input type="text" v-model.trim="description" class="form-control login-input"
+                           placeholder="Motivo da consulta (opcional)" maxlength="200" />
+                </div>
+            </div>
+
+            <p class="dash-empty" v-if="selectedDoctor">
+                {{ specialityLabel(selectedDoctor.speciality) }} · {{ selectedDoctor.name }}
+            </p>
+
+            <p class="profile-feedback profile-feedback--error" v-if="errorMessage">{{ errorMessage }}</p>
+            <p class="profile-feedback profile-feedback--success" v-if="successMessage">{{ successMessage }}</p>
+
+            <div class="step-actions" v-if="!successMessage">
+                <button type="button" class="step-back" v-on:click="step = 2">Voltar</button>
+                <button type="button" class="btn-auth" style="max-width:220px;" v-bind:disabled="!appointmentDate || isSubmitting" v-on:click="submitAppointment">
+                    {{ isSubmitting ? 'AGENDANDO...' : 'CONFIRMAR AGENDAMENTO' }}
+                </button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                loginUrl: '@loginUrl',
+                homeUrl: '@homeUrl',
+                dashboardUrl: '@dashboardUrl',
+                profileUrl: '@profileUrl',
+                doctorsApiEndpoint: '@doctorsApiEndpoint',
+                appointmentsApiEndpoint: '@appointmentsApiEndpoint',
+                token: null,
+                step: 1,
+                specialties: [
+                    { key: 'Gynecology', label: 'Ginecologia', icon: 'ri-women-line' },
+                    { key: 'Obstetrics', label: 'Obstetrícia', icon: 'ri-parent-line' },
+                    { key: 'Mastology', label: 'Mastologia', icon: 'ri-heart-pulse-line' },
+                    { key: 'FemaleEndocrinology', label: 'Endocrinologia feminina', icon: 'ri-mental-health-line' },
+                    { key: 'FemaleNutrition', label: 'Nutrição feminina', icon: 'ri-restaurant-line' },
+                    { key: 'FemalePsychology', label: 'Psicologia feminina', icon: 'ri-chat-heart-line' },
+                    { key: 'FemaleDermatology', label: 'Dermatologia feminina', icon: 'ri-drop-line' },
+                    { key: 'PelvicPhysiotherapy', label: 'Fisioterapia pélvica', icon: 'ri-pulse-line' }
+                ],
+                selectedSpeciality: '',
+                doctors: [],
+                isLoadingDoctors: true,
+                selectedDoctorId: '',
+                appointmentDate: '',
+                description: '',
+                isSubmitting: false,
+                errorMessage: '',
+                successMessage: ''
+            };
+        },
+        computed: {
+            filteredDoctors() {
+                return this.doctors.filter(d => d.speciality === this.selectedSpeciality);
+            },
+            selectedDoctor() {
+                return this.doctors.find(d => d.id === this.selectedDoctorId) || null;
+            }
+        },
+        methods: {
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            authHeaders() {
+                return { headers: { Authorization: 'Bearer ' + this.token, Accept: 'application/json' } };
+            },
+            specialityLabel(key) {
+                const spec = this.specialties.find(s => s.key === key);
+                return spec ? spec.label : key;
+            },
+            specialtyIcon(key) {
+                const spec = this.specialties.find(s => s.key === key);
+                return spec ? spec.icon : 'ri-heart-line';
+            },
+            chooseSpeciality(key) {
+                this.selectedSpeciality = key;
+                this.selectedDoctorId = '';
+                this.step = 2;
+            },
+            async loadDoctors() {
+                this.isLoadingDoctors = true;
+                try {
+                    const response = await axios.get(this.doctorsApiEndpoint, this.authHeaders());
+                    this.doctors = response.data;
+                } catch (error) {
+                    this.errorMessage = 'Não foi possível carregar as médicas.';
+                } finally {
+                    this.isLoadingDoctors = false;
+                }
+            },
+            async submitAppointment() {
+                this.errorMessage = '';
+                if (!this.selectedDoctorId || !this.appointmentDate) {
+                    this.errorMessage = 'Escolha a médica e a data da consulta.';
+                    return;
+                }
+
+                this.isSubmitting = true;
+                try {
+                    await axios.post(this.appointmentsApiEndpoint, {
+                        doctorId: this.selectedDoctorId,
+                        appointmentDate: this.appointmentDate,
+                        description: this.description || this.specialityLabel(this.selectedSpeciality)
+                    }, this.authHeaders());
+
+                    this.successMessage = 'Consulta solicitada com sucesso! Você receberá a confirmação no seu painel.';
+                } catch (error) {
+                    this.errorMessage = error?.response?.data?.message || 'Não foi possível agendar a consulta.';
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
+            this.token = auth.accessToken;
+
+            flatpickr(this.$refs.dateInput, {
+                locale: 'pt',
+                dateFormat: 'Y-m-d H:i',
+                enableTime: true,
+                time_24hr: true,
+                minDate: 'today',
+                disableMobile: true,
+                onChange: (selectedDates) => {
+                    const date = selectedDates[0];
+                    this.appointmentDate = date ? date.toISOString() : '';
+                }
+            });
+
+            await this.loadDoctors();
+
+            const params = new URLSearchParams(window.location.search);
+            const preselected = params.get('especialidade');
+            if (preselected && this.specialties.some(s => s.key === preselected)) {
+                this.chooseSpeciality(preselected);
+            }
+        }
+    }).mount('#app-schedule');
+</script>
