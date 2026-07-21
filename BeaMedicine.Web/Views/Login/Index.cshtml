@@ -110,7 +110,39 @@
     serverError: ''
     };
     },
+        mounted() {
+            this.redirectIfAuthenticated();
+        },
     methods: {
+            redirectIfAuthenticated() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                if (!raw) return;
+
+                let auth;
+                try {
+                    auth = JSON.parse(raw);
+                } catch {
+                    return;
+                }
+
+                if (!auth?.accessToken) return;
+
+                // token expirado -> limpa e deixa cair no formulário normal
+                if (auth.expiresAt && new Date(auth.expiresAt) <= new Date()) {
+                    localStorage.removeItem('beaMedicine.auth');
+                    sessionStorage.removeItem('beaMedicine.auth');
+                    return;
+                }
+
+                const role = auth.user?.role || auth.role;
+                if (role === 'Doctor') {
+                    window.location.href = this.doctorDashboardUrl;
+                } else if (role === 'Recepcionist') {
+                    window.location.href = this.recepcionistDashboardUrl;
+                } else {
+                    window.location.href = this.patientDashboardUrl;
+                }
+            },
     validateForm() {
     this.touched.username = true;
     this.touched.password = true;

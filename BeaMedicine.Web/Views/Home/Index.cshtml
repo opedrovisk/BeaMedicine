@@ -1,6 +1,10 @@
 ﻿@{
     ViewData["Title"] = "Home - BeaMedicine";
     Layout = null;
+
+    var patientDashboardUrl = Url.Action("Index", "Patient") ?? "/patient";
+    var doctorDashboardUrl = Url.Action("Index", "Doctor") ?? "/doctor";
+    var recepcionistDashboardUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
 }
 
 <!DOCTYPE html>
@@ -30,7 +34,7 @@
             <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200"><a href="#como-funciona">Como Funciona</a></li>
             <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300"><a href="#especialidades">Especialidades</a></li>
             <li class="nav__ctas" data-aos="fade-left" data-aos-duration="1500" data-aos-delay="400">
-                <a href="@Url.Action("Index", "Login")" class="bm-btn btn-entrar">Entrar</a>
+                <a id="nav-entrar-btn" href="@Url.Action("Index", "Login")" class="bm-btn btn-entrar">Entrar</a>
                 <a href="@Url.Action("Register", "Login")" class="bm-btn btn-cadastrar">Cadastrar</a>
             </li>
         </ul>
@@ -260,10 +264,80 @@
         </div>
     </section>
 
-    <section class="cta-banner">
-        <p class="cta-banner__title" data-aos="fade-up">Pronta para cuidar de você?</p>
-        <p class="cta-banner__desc" data-aos="fade-up" data-aos-delay="100">Agende sua consulta em poucos minutos e comece hoje mesmo.</p>
-        <a href="@Url.Action("Register", "Login")" class="bm-btn cta-banner__btn" data-aos="fade-up" data-aos-delay="200">Cadastre-se agora</a>
+    <section class="faq" id="duvidas">
+        <div class="faq__container">
+            <div class="faq__accordion accordion" id="faqAccordion" data-aos="fade-right" data-aos-duration="1500">
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            Como funciona o agendamento pela BeaMedicine?
+                        </button>
+                    </h3>
+                    <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            É rápido: você escolhe a especialidade, seleciona a médica e define a data e o horário que preferir. A solicitação já sai direto da sua conta, sem precisar ligar ou ir até uma unidade.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            Minha consulta é confirmada na hora?
+                        </button>
+                    </h3>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            Sua solicitação fica com status "Solicitada" até a médica confirmar o horário. Você acompanha essa mudança direto no seu painel, sem precisar entrar em contato.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            Posso cancelar uma consulta já agendada?
+                        </button>
+                    </h3>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            Sim. No seu painel, é possível cancelar uma consulta a qualquer momento antes do atendimento.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            Preciso criar uma conta para agendar?
+                        </button>
+                    </h3>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            Sim, o cadastro é simples e leva menos de um minuto. Com a conta criada, você já pode agendar, acompanhar e cancelar suas consultas.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                            Como recebo o relatório da consulta?
+                        </button>
+                    </h3>
+                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            Depois do atendimento, o relatório da consulta fica disponível direto na sua conta, junto do histórico das suas consultas anteriores.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__intro" data-aos="fade-left" data-aos-duration="1500" data-aos-delay="100">
+                <span class="section-label section-label--start">Dúvidas</span>
+                <h2 class="section-title section-title--start">Perguntas frequentes</h2>
+                <p class="faq__intro-desc">
+                    Para facilitar sua experiência, reunimos uma lista com as perguntas mais comuns
+                    sobre agendamento, confirmação e cancelamento de consultas na BeaMedicine.
+                </p>
+            </div>
+        </div>
     </section>
 
     <footer class="site-footer">
@@ -280,6 +354,7 @@
                 <a href="#" data-bs-toggle="modal" data-bs-target="#sobreModal" class="footer__link">Sobre nós</a>
                 <a href="#especialidades" class="footer__link">Especialidades</a>
                 <a href="#como-funciona" class="footer__link">Como funciona</a>
+                <a href="#duvidas" class="footer__link">Dúvidas</a>
             </div>
             <div>
                 <p class="footer__col-title">Conta</p>
@@ -297,9 +372,44 @@
 
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>
-        AOS.init({offset:0});
+            AOS.init({ offset: 0 });
     </script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/navigation.js" asp-append-version="true"></script>
+    <script>
+            (function() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                if (!raw) return;
+
+                let auth;
+                try {
+                    auth = JSON.parse(raw);
+                } catch {
+                    return;
+                }
+
+                if (!auth?.accessToken) return;
+
+                if (auth.expiresAt && new Date(auth.expiresAt) <= new Date()) {
+                    localStorage.removeItem('beaMedicine.auth');
+                    sessionStorage.removeItem('beaMedicine.auth');
+                    return;
+                }
+
+                const dashboardByRole = {
+                    Doctor: '@doctorDashboardUrl',
+                    Recepcionist: '@recepcionistDashboardUrl'
+                };
+
+                const role = auth.user?.role || auth.role;
+                const dashboardUrl = dashboardByRole[role] || '@patientDashboardUrl';
+
+                const entrarBtn = document.getElementById('nav-entrar-btn');
+                if (entrarBtn) {
+                    entrarBtn.href = dashboardUrl;
+                }
+            })();
+    </script>
+
 </body>
 </html>
