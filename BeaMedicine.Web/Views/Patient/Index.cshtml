@@ -5,6 +5,7 @@
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
     var profileUrl = Url.Action("Profile", "Patient") ?? "/patient/profile";
+    var scheduleUrl = Url.Action("Schedule", "Patient") ?? "/patient/schedule";
     var upcomingApiEndpoint = "https://localhost:7001/api/patient/appointments/upcoming";
     var historyApiEndpoint = "https://localhost:7001/api/patient/appointments/history";
     var doctorsApiEndpoint = "https://localhost:7001/api/patient/doctors";
@@ -44,39 +45,59 @@
         <p class="dash-greeting__sub">Bem-vinda de volta ao seu espaço de cuidado.</p>
 
         <div class="dash-actions">
-            <a v-bind:href="homeUrl + '#especialidades'" class="dash-action dash-action--primary">
-                <i class="ri-calendar-check-line"></i>
+            <a v-bind:href="scheduleUrl" class="dash-action dash-action--primary">
+                <span class="dash-action__icon"><i class="ri-calendar-check-line"></i></span>
                 <span>Agendar consulta</span>
             </a>
             <a v-bind:href="homeUrl + '#especialidades'" class="dash-action">
-                <i class="ri-stethoscope-line"></i>
+                <span class="dash-action__icon"><i class="ri-stethoscope-line"></i></span>
                 <span>Ver especialidades</span>
             </a>
             <a href="#" class="dash-action">
-                <i class="ri-file-text-line"></i>
+                <span class="dash-action__icon"><i class="ri-file-text-line"></i></span>
                 <span>Meus relatórios</span>
             </a>
         </div>
 
-        <div class="dash-card">
-            <p class="dash-card__label">Próxima consulta</p>
+        <div class="dash-secondary">
+            <div class="dash-card">
+                <p class="dash-card__label">Próxima consulta</p>
 
-            <div v-if="isLoadingUpcoming" class="dash-empty">Carregando...</div>
+                <div v-if="isLoadingUpcoming" class="dash-empty">Carregando...</div>
 
-            <div v-else-if="nextAppointment" class="dash-appointment">
-                <div>
-                    <p class="dash-appointment__title">{{ specialityLabel(nextAppointment) }} · {{ doctorName(nextAppointment) }}</p>
-                    <p class="dash-appointment__date">{{ formatDate(nextAppointment.appointmentDate) }}</p>
+                <div v-else-if="nextAppointment" class="dash-appointment">
+                    <div>
+                        <p class="dash-appointment__title">{{ specialityLabel(nextAppointment) }} · {{ doctorName(nextAppointment) }}</p>
+                        <p class="dash-appointment__date">{{ formatDate(nextAppointment.appointmentDate) }}</p>
+                    </div>
+                    <span class="badge-status" v-bind:class="statusClass(nextAppointment.status)">
+                        {{ statusLabel(nextAppointment.status) }}
+                    </span>
                 </div>
-                <span class="badge-status" v-bind:class="statusClass(nextAppointment.status)">
-                    {{ statusLabel(nextAppointment.status) }}
-                </span>
+
+                <div v-else>
+                    <span class="dash-card__icon"><i class="ri-heart-pulse-line"></i></span>
+                    <p class="dash-empty">Você ainda não tem nenhuma consulta agendada.</p>
+                    <a v-bind:href="scheduleUrl" class="dash-cta-btn">
+                        <i class="ri-calendar-check-line"></i> Agendar agora
+                    </a>
+                </div>
             </div>
 
-            <p v-else class="dash-empty">
-                Você ainda não tem nenhuma consulta agendada.
-                <a v-bind:href="homeUrl + '#especialidades'">Agendar agora</a>
-            </p>
+            <div class="dash-aside">
+                <div class="dash-card" style="margin-bottom:0;">
+                    <p class="dash-card__label">Especialidades</p>
+                    <div class="dash-specialties">
+                        <a class="chip" v-bind:href="homeUrl + '#especialidades'">Ginecologia</a>
+                        <a class="chip" v-bind:href="homeUrl + '#especialidades'">Nutrição feminina</a>
+                        <a class="chip" v-bind:href="homeUrl + '#especialidades'">Psicologia</a>
+                    </div>
+                </div>
+                <div class="dash-tip">
+                    <p class="dash-tip__label">Dica</p>
+                    <p>Consultas de rotina ajudam a acompanhar sua saúde ano a ano.</p>
+                </div>
+            </div>
         </div>
 
         <div id="historico">
@@ -110,6 +131,7 @@
                 homeUrl: '@homeUrl',
                 loginUrl: '@loginUrl',
                 profileUrl: '@profileUrl',
+                scheduleUrl: '@scheduleUrl',
                 upcomingApiEndpoint: '@upcomingApiEndpoint',
                 historyApiEndpoint: '@historyApiEndpoint',
                 doctorsApiEndpoint: '@doctorsApiEndpoint',
@@ -211,7 +233,7 @@
                     const response = await axios.get(this.meApiEndpoint, this.authHeaders(token));
                     this.userName = response.data.name || this.userName;
                     this.profilePictureUrl = response.data.profilePictureUrl || '';
-                } catch (error) {                
+                } catch (error) {
                 }
             }
         },

@@ -1,6 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
-
-:root {
+﻿:root {
     --primary-color: #F5C9D4;
     --primary-hover: #dfa7b9;
     --text-dark: #1d293d;
@@ -27,7 +25,7 @@ html, body {
     margin: 0;
     min-height: 100%;
     font-family: "Roboto", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: radial-gradient(circle at 100% 0%, var(--shape) 0%, var(--shape) 28%, transparent 29%), var(--page-bg);
+    background: var(--page-bg);
     color: var(--text-dark);
 }
 
@@ -292,8 +290,22 @@ html, body {
     border-color: var(--primary-color);
 }
 
+.dash-action__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--danger-bg);
+}
+
+.dash-action--primary .dash-action__icon {
+    background: rgba(255, 255, 255, 0.45);
+}
+
 .dash-action i {
-    font-size: 22px;
+    font-size: 18px;
     color: var(--danger-text);
 }
 
@@ -347,6 +359,103 @@ html, body {
 .dash-empty {
     font-size: 13px;
     color: var(--text-light);
+}
+
+.dash-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: var(--danger-text);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    margin-top: 8px;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+    .dash-cta-btn:hover {
+        background: #a0546b;
+        color: var(--white);
+    }
+
+.dash-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+/* Secondary grid: proxima consulta + aside */
+.dash-secondary {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+    .dash-secondary .dash-card {
+        margin-bottom: 0;
+    }
+
+.dash-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.dash-specialties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.chip {
+    font-size: 12px;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    padding: 5px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+.dash-tip {
+    background: var(--success-bg);
+    border-radius: 14px;
+    padding: 16px 18px;
+}
+
+.dash-tip__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--success-text);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin: 0 0 8px;
+}
+
+.dash-tip p {
+    font-size: 12px;
+    color: #2f5c42;
+    margin: 0;
+    line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+    .dash-secondary {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Status badge */
@@ -413,3 +522,228 @@ html, body {
     color: var(--text-light);
     margin-top: 2px !important;
 }
+
+/* Schedule wizard */
+.schedule-steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 24px;
+}
+
+.schedule-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-light);
+}
+
+.schedule-step__number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--shape);
+    color: var(--text-light);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.schedule-step__label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.schedule-step--active .schedule-step__number {
+    background: var(--primary-color);
+    color: #7a3f52;
+}
+
+.schedule-step--active .schedule-step__label {
+    color: var(--text-dark);
+}
+
+.schedule-step--done .schedule-step__number {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.schedule-step:not(:last-child)::after {
+    content: "";
+    width: 24px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--border-soft);
+    margin-left: 2px;
+    transition: background .25s ease;
+}
+
+.schedule-step--done:not(:last-child)::after {
+    background: var(--primary-color);
+}
+
+.schedule-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.schedule-summary__chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: var(--white);
+    color: var(--text-dark);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .schedule-summary__chip i:first-child {
+        color: var(--danger-text);
+    }
+
+.schedule-summary__edit {
+    color: var(--text-light) !important;
+    font-size: 12px;
+}
+
+.specialty-select-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.specialty-select-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border-soft);
+    background: var(--white);
+    cursor: pointer;
+    text-align: left;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+    .specialty-select-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(245, 201, 212, 0.35);
+    }
+
+.specialty-select-card--active {
+    border-color: var(--primary-color);
+    background: var(--danger-bg);
+}
+
+.specialty-select-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    font-size: 17px;
+}
+
+.specialty-select-card--active .specialty-select-card__icon {
+    background: var(--primary-color);
+    color: #7a3f52;
+}
+
+.specialty-select-card__name {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.doctor-select-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.doctor-select-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    background: var(--white);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+}
+
+    .doctor-select-card > span {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+.doctor-select-card--active {
+    border-color: var(--primary-color);
+    background: var(--danger-bg);
+}
+
+.doctor-select-card__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--shape);
+    color: var(--danger-text);
+    font-size: 16px;
+    flex: 0 0 auto;
+}
+
+.doctor-select-card__name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.doctor-select-card__speciality {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.doctor-select-card__check {
+    color: var(--danger-text);
+    font-size: 18px;
+}
+
+.step-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.step-back {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+    .step-back:hover {
+        color: var(--text-dark);
+    }
+
+.schedule-card {
+    box-shadow: 0 12px 32px rgba(180, 150, 140, 0.1);
+    border: 1px solid var(--border-soft);
