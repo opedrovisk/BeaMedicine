@@ -1,10 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Home - BeaMedicine";
     Layout = null;
-
-    var patientDashboardUrl = Url.Action("Index", "Patient") ?? "/patient";
-    var doctorDashboardUrl = Url.Action("Index", "Doctor") ?? "/doctor";
-    var recepcionistDashboardUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
 }
 
 <!DOCTYPE html>
@@ -15,6 +11,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/homepage.css" asp-append-version="true">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
     <title>@ViewData["Title"]</title>
 </head>
@@ -34,7 +31,7 @@
             <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="200"><a href="#como-funciona">Como Funciona</a></li>
             <li data-aos="fade-up" data-aos-duration="1500" data-aos-delay="300"><a href="#especialidades">Especialidades</a></li>
             <li class="nav__ctas" data-aos="fade-left" data-aos-duration="1500" data-aos-delay="400">
-                <a id="nav-entrar-btn" href="@Url.Action("Index", "Login")" class="bm-btn btn-entrar">Entrar</a>
+                <a href="@Url.Action("Index", "Login")" class="bm-btn btn-entrar">Entrar</a>
                 <a href="@Url.Action("Register", "Login")" class="bm-btn btn-cadastrar">Cadastrar</a>
             </li>
         </ul>
@@ -65,6 +62,10 @@
 
     <header class="section__container header__container container-fluid px-3 px-lg-0" id="home">
         <div class="decore"><img src="~/images/decoracao.png" alt="Decoração"></div>
+
+        <div class="header__decor" aria-hidden="true">
+            <i class="fas fa-venus header__decor-mark"></i>
+        </div>
 
         <!-- Imagem da doutora -->
         <div class="header__image text-center" data-aos="zoom-in-left" data-aos-duration="2500">
@@ -149,48 +150,76 @@
     </header>
 
     <section class="specialties" id="especialidades">
+        <div class="specialties__decor" aria-hidden="true">
+            <i class="fas fa-ribbon decor-bow-6"></i>
+            <i class="fas fa-ribbon decor-bow-7"></i>
+            <i class="fas fa-ribbon decor-bow-8"></i>
+            <i class="ri-heart-pulse-line decor-heart-2"></i>
+            <i class="ri-heart-pulse-line decor-heart-3"></i>
+            <i class="ri-leaf-line decor-leaf-2"></i>
+            <i class="ri-flower-line decor-flower-2"></i>
+            <i class="ri-calendar-check-line decor-calendar-2"></i>
+            <i class="fas fa-venus decor-venus-2"></i>
+            <i class="fas fa-notes-medical decor-notes-2"></i>
+        </div>
         <span class="section-label" data-aos="fade-up">Especialidades</span>
         <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">Cuidado completo, em cada etapa da sua vida</h2>
         <div class="specialties__grid">
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="specialty-card__icon"><i class="ri-women-line"></i></div>
-                <p class="specialty-card__name">Ginecologia</p>
-                <p class="specialty-card__desc">Prevenção e cuidado do sistema reprodutivo feminino.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="100">
+                <span class="specialty-item__number">01</span>
+                <div>
+                    <p class="specialty-card__name">Ginecologia</p>
+                    <p class="specialty-card__desc">Prevenção e cuidado do sistema reprodutivo feminino.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="150">
-                <div class="specialty-card__icon"><i class="ri-parent-line"></i></div>
-                <p class="specialty-card__name">Obstetrícia</p>
-                <p class="specialty-card__desc">Acompanhamento completo da gestação e do parto.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="150">
+                <span class="specialty-item__number">02</span>
+                <div>
+                    <p class="specialty-card__name">Obstetrícia</p>
+                    <p class="specialty-card__desc">Acompanhamento completo da gestação e do parto.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="specialty-card__icon"><i class="ri-heart-pulse-line"></i></div>
-                <p class="specialty-card__name">Mastologia</p>
-                <p class="specialty-card__desc">Saúde e prevenção da mama em todas as idades.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="200">
+                <span class="specialty-item__number">03</span>
+                <div>
+                    <p class="specialty-card__name">Mastologia</p>
+                    <p class="specialty-card__desc">Saúde e prevenção da mama em todas as idades.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="250">
-                <div class="specialty-card__icon"><i class="ri-mental-health-line"></i></div>
-                <p class="specialty-card__name">Endocrinologia feminina</p>
-                <p class="specialty-card__desc">Equilíbrio hormonal em cada fase da vida.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="250">
+                <span class="specialty-item__number">04</span>
+                <div>
+                    <p class="specialty-card__name">Endocrinologia feminina</p>
+                    <p class="specialty-card__desc">Equilíbrio hormonal em cada fase da vida.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="specialty-card__icon"><i class="ri-restaurant-line"></i></div>
-                <p class="specialty-card__name">Nutrição feminina</p>
-                <p class="specialty-card__desc">Orientação alimentar pensada para o corpo da mulher.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="100">
+                <span class="specialty-item__number">05</span>
+                <div>
+                    <p class="specialty-card__name">Nutrição feminina</p>
+                    <p class="specialty-card__desc">Orientação alimentar pensada para o corpo da mulher.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="150">
-                <div class="specialty-card__icon"><i class="ri-chat-heart-line"></i></div>
-                <p class="specialty-card__name">Psicologia feminina</p>
-                <p class="specialty-card__desc">Acolhimento emocional com escuta especializada.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="150">
+                <span class="specialty-item__number">06</span>
+                <div>
+                    <p class="specialty-card__name">Psicologia feminina</p>
+                    <p class="specialty-card__desc">Acolhimento emocional com escuta especializada.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="specialty-card__icon"><i class="ri-drop-line"></i></div>
-                <p class="specialty-card__name">Dermatologia feminina</p>
-                <p class="specialty-card__desc">Saúde e cuidado da pele em todas as idades.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="200">
+                <span class="specialty-item__number">07</span>
+                <div>
+                    <p class="specialty-card__name">Dermatologia feminina</p>
+                    <p class="specialty-card__desc">Saúde e cuidado da pele em todas as idades.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="250">
-                <div class="specialty-card__icon"><i class="ri-pulse-line"></i></div>
-                <p class="specialty-card__name">Fisioterapia pélvica</p>
-                <p class="specialty-card__desc">Fortalecimento e recuperação do assoalho pélvico.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="250">
+                <span class="specialty-item__number">08</span>
+                <div>
+                    <p class="specialty-card__name">Fisioterapia pélvica</p>
+                    <p class="specialty-card__desc">Fortalecimento e recuperação do assoalho pélvico.</p>
+                </div>
             </div>
         </div>
     </section>
@@ -376,40 +405,5 @@
     </script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/navigation.js" asp-append-version="true"></script>
-    <script>
-            (function() {
-                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
-                if (!raw) return;
-
-                let auth;
-                try {
-                    auth = JSON.parse(raw);
-                } catch {
-                    return;
-                }
-
-                if (!auth?.accessToken) return;
-
-                if (auth.expiresAt && new Date(auth.expiresAt) <= new Date()) {
-                    localStorage.removeItem('beaMedicine.auth');
-                    sessionStorage.removeItem('beaMedicine.auth');
-                    return;
-                }
-
-                const dashboardByRole = {
-                    Doctor: '@doctorDashboardUrl',
-                    Recepcionist: '@recepcionistDashboardUrl'
-                };
-
-                const role = auth.user?.role || auth.role;
-                const dashboardUrl = dashboardByRole[role] || '@patientDashboardUrl';
-
-                const entrarBtn = document.getElementById('nav-entrar-btn');
-                if (entrarBtn) {
-                    entrarBtn.href = dashboardUrl;
-                }
-            })();
-    </script>
-
 </body>
 </html>
