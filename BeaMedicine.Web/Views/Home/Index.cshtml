@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/homepage.css" asp-append-version="true">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
     <title>@ViewData["Title"]</title>
 </head>
@@ -62,6 +63,10 @@
     <header class="section__container header__container container-fluid px-3 px-lg-0" id="home">
         <div class="decore"><img src="~/images/decoracao.png" alt="Decoração"></div>
 
+        <div class="header__decor" aria-hidden="true">
+            <i class="fas fa-venus header__decor-mark"></i>
+        </div>
+
         <!-- Imagem da doutora -->
         <div class="header__image text-center" data-aos="zoom-in-left" data-aos-duration="2500">
             <img class="img-fluid" src="~/images/pngdoutora.png" alt="Doutora" />
@@ -78,7 +83,7 @@
 
             <h1 data-aos="fade-right" data-aos-duration="1500" data-aos-delay="600">
                 Acolhimento e excelência médica em cada fase da vida
-                <span style="color: #DFA7B9;">feminina.</span>
+                <span style="color: #DFA7B9;">feminina</span>
             </h1>
 
             <p class="section__description mb-0" data-aos="fade-right" data-aos-duration="1500" data-aos-delay="750">
@@ -145,48 +150,76 @@
     </header>
 
     <section class="specialties" id="especialidades">
+        <div class="specialties__decor" aria-hidden="true">
+            <i class="fas fa-ribbon decor-bow-6"></i>
+            <i class="fas fa-ribbon decor-bow-7"></i>
+            <i class="fas fa-ribbon decor-bow-8"></i>
+            <i class="ri-heart-pulse-line decor-heart-2"></i>
+            <i class="ri-heart-pulse-line decor-heart-3"></i>
+            <i class="ri-leaf-line decor-leaf-2"></i>
+            <i class="ri-flower-line decor-flower-2"></i>
+            <i class="ri-calendar-check-line decor-calendar-2"></i>
+            <i class="fas fa-venus decor-venus-2"></i>
+            <i class="fas fa-notes-medical decor-notes-2"></i>
+        </div>
         <span class="section-label" data-aos="fade-up">Especialidades</span>
         <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">Cuidado completo, em cada etapa da sua vida</h2>
         <div class="specialties__grid">
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="specialty-card__icon"><i class="ri-women-line"></i></div>
-                <p class="specialty-card__name">Ginecologia</p>
-                <p class="specialty-card__desc">Prevenção e cuidado do sistema reprodutivo feminino.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="100">
+                <span class="specialty-item__number">01</span>
+                <div>
+                    <p class="specialty-card__name">Ginecologia</p>
+                    <p class="specialty-card__desc">Prevenção e cuidado do sistema reprodutivo feminino.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="150">
-                <div class="specialty-card__icon"><i class="ri-parent-line"></i></div>
-                <p class="specialty-card__name">Obstetrícia</p>
-                <p class="specialty-card__desc">Acompanhamento completo da gestação e do parto.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="150">
+                <span class="specialty-item__number">02</span>
+                <div>
+                    <p class="specialty-card__name">Obstetrícia</p>
+                    <p class="specialty-card__desc">Acompanhamento completo da gestação e do parto.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="specialty-card__icon"><i class="ri-heart-pulse-line"></i></div>
-                <p class="specialty-card__name">Mastologia</p>
-                <p class="specialty-card__desc">Saúde e prevenção da mama em todas as idades.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="200">
+                <span class="specialty-item__number">03</span>
+                <div>
+                    <p class="specialty-card__name">Mastologia</p>
+                    <p class="specialty-card__desc">Saúde e prevenção da mama em todas as idades.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="250">
-                <div class="specialty-card__icon"><i class="ri-mental-health-line"></i></div>
-                <p class="specialty-card__name">Endocrinologia feminina</p>
-                <p class="specialty-card__desc">Equilíbrio hormonal em cada fase da vida.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="250">
+                <span class="specialty-item__number">04</span>
+                <div>
+                    <p class="specialty-card__name">Endocrinologia feminina</p>
+                    <p class="specialty-card__desc">Equilíbrio hormonal em cada fase da vida.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="specialty-card__icon"><i class="ri-restaurant-line"></i></div>
-                <p class="specialty-card__name">Nutrição feminina</p>
-                <p class="specialty-card__desc">Orientação alimentar pensada para o corpo da mulher.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="100">
+                <span class="specialty-item__number">05</span>
+                <div>
+                    <p class="specialty-card__name">Nutrição feminina</p>
+                    <p class="specialty-card__desc">Orientação alimentar pensada para o corpo da mulher.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="150">
-                <div class="specialty-card__icon"><i class="ri-chat-heart-line"></i></div>
-                <p class="specialty-card__name">Psicologia feminina</p>
-                <p class="specialty-card__desc">Acolhimento emocional com escuta especializada.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="150">
+                <span class="specialty-item__number">06</span>
+                <div>
+                    <p class="specialty-card__name">Psicologia feminina</p>
+                    <p class="specialty-card__desc">Acolhimento emocional com escuta especializada.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="specialty-card__icon"><i class="ri-drop-line"></i></div>
-                <p class="specialty-card__name">Dermatologia feminina</p>
-                <p class="specialty-card__desc">Saúde e cuidado da pele em todas as idades.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="200">
+                <span class="specialty-item__number">07</span>
+                <div>
+                    <p class="specialty-card__name">Dermatologia feminina</p>
+                    <p class="specialty-card__desc">Saúde e cuidado da pele em todas as idades.</p>
+                </div>
             </div>
-            <div class="specialty-card" data-aos="fade-up" data-aos-delay="250">
-                <div class="specialty-card__icon"><i class="ri-pulse-line"></i></div>
-                <p class="specialty-card__name">Fisioterapia pélvica</p>
-                <p class="specialty-card__desc">Fortalecimento e recuperação do assoalho pélvico.</p>
+            <div class="specialty-item" data-aos="fade-up" data-aos-delay="250">
+                <span class="specialty-item__number">08</span>
+                <div>
+                    <p class="specialty-card__name">Fisioterapia pélvica</p>
+                    <p class="specialty-card__desc">Fortalecimento e recuperação do assoalho pélvico.</p>
+                </div>
             </div>
         </div>
     </section>
@@ -260,10 +293,80 @@
         </div>
     </section>
 
-    <section class="cta-banner">
-        <p class="cta-banner__title" data-aos="fade-up">Pronta para cuidar de você?</p>
-        <p class="cta-banner__desc" data-aos="fade-up" data-aos-delay="100">Agende sua consulta em poucos minutos e comece hoje mesmo.</p>
-        <a href="@Url.Action("Register", "Login")" class="bm-btn cta-banner__btn" data-aos="fade-up" data-aos-delay="200">Cadastre-se agora</a>
+    <section class="faq" id="duvidas">
+        <div class="faq__container">
+            <div class="faq__accordion accordion" id="faqAccordion" data-aos="fade-right" data-aos-duration="1500">
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            Como funciona o agendamento pela BeaMedicine?
+                        </button>
+                    </h3>
+                    <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            É rápido: você escolhe a especialidade, seleciona a médica e define a data e o horário que preferir. A solicitação já sai direto da sua conta, sem precisar ligar ou ir até uma unidade.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            Minha consulta é confirmada na hora?
+                        </button>
+                    </h3>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            Sua solicitação fica com status "Solicitada" até a médica confirmar o horário. Você acompanha essa mudança direto no seu painel, sem precisar entrar em contato.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            Posso cancelar uma consulta já agendada?
+                        </button>
+                    </h3>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            Sim. No seu painel, é possível cancelar uma consulta a qualquer momento antes do atendimento.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            Preciso criar uma conta para agendar?
+                        </button>
+                    </h3>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            Sim, o cadastro é simples e leva menos de um minuto. Com a conta criada, você já pode agendar, acompanhar e cancelar suas consultas.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq__item accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="faq__question accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                            Como recebo o relatório da consulta?
+                        </button>
+                    </h3>
+                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="faq__answer accordion-body">
+                            Depois do atendimento, o relatório da consulta fica disponível direto na sua conta, junto do histórico das suas consultas anteriores.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq__intro" data-aos="fade-left" data-aos-duration="1500" data-aos-delay="100">
+                <span class="section-label section-label--start">Dúvidas</span>
+                <h2 class="section-title section-title--start">Perguntas frequentes</h2>
+                <p class="faq__intro-desc">
+                    Para facilitar sua experiência, reunimos uma lista com as perguntas mais comuns
+                    sobre agendamento, confirmação e cancelamento de consultas na BeaMedicine.
+                </p>
+            </div>
+        </div>
     </section>
 
     <footer class="site-footer">
@@ -280,6 +383,7 @@
                 <a href="#" data-bs-toggle="modal" data-bs-target="#sobreModal" class="footer__link">Sobre nós</a>
                 <a href="#especialidades" class="footer__link">Especialidades</a>
                 <a href="#como-funciona" class="footer__link">Como funciona</a>
+                <a href="#duvidas" class="footer__link">Dúvidas</a>
             </div>
             <div>
                 <p class="footer__col-title">Conta</p>
@@ -297,7 +401,7 @@
 
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>
-        AOS.init({offset:0});
+            AOS.init({ offset: 0 });
     </script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/navigation.js" asp-append-version="true"></script>

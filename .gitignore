@@ -1,8 +1,21 @@
-.vs/
-bin/
-obj/
+# Build results
+[Bb]in/
+[Oo]bj/
 
+# Visual Studio
+.vs/
 *.user
 *.suo
-*.userosscache
-*.sln.docstates
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# EF Core
+*.mdf
+*.ldf
+
+# NuGet
+*.nupkg
+**/packages/*
+!**/packages/build/

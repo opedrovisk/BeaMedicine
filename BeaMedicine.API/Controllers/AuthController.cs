@@ -19,18 +19,18 @@ public class AuthController : ControllerBase
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly IConfiguration _configuration;
-    private readonly AppDbContext _context; 
+    private readonly AppDbContext _context;
 
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
         IConfiguration configuration,
-        AppDbContext context)       
+        AppDbContext context)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _configuration = configuration;
-        _context = context;       
+        _context = context;
     }
 
     [HttpPost("register")]
@@ -88,18 +88,18 @@ public class AuthController : ControllerBase
                     request.PhoneNumber,
                     request.BirthDate,
                     request.CEP,
-                    identityUser.Id);      
+                    identityUser.Id);
                 _context.Recepcionists.Add(recepcionist);
                 break;
 
-            default: 
+            default:
                 var patient = new Patient(
                     request.Name,
                     request.Email,
                     request.PhoneNumber,
                     request.BirthDate,
                     request.CEP,
-                    identityUser.Id);   
+                    identityUser.Id);
                 _context.Patients.Add(patient);
                 break;
         }
@@ -132,6 +132,15 @@ public class AuthController : ControllerBase
         }
 
         var roles = await _userManager.GetRolesAsync(user);
+        var role = roles.FirstOrDefault();
+
+        var displayName = role switch
+        {
+            "Doctor" => (await _context.Doctors.FirstOrDefaultAsync(d => d.IdentityUserId == user.Id))?.Name,
+            "Recepcionist" => (await _context.Recepcionists.FirstOrDefaultAsync(r => r.IdentityUserId == user.Id))?.Name,
+            _ => (await _context.Patients.FirstOrDefaultAsync(p => p.IdentityUserId == user.Id))?.Name
+        };
+
         var (accessToken, expiresAtUtc) = GenerateJwtToken(user, request.RememberMe, roles);
 
         return Ok(new
@@ -143,7 +152,8 @@ public class AuthController : ControllerBase
                 id = user.Id,
                 username = user.UserName,
                 email = user.Email,
-                role = roles.FirstOrDefault()
+                name = displayName,
+                role = role
             }
         });
     }

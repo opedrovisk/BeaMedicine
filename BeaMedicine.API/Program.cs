@@ -66,6 +66,19 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("BeaMedicineWeb", policy =>
+    {
+        policy.WithOrigins(
+                "https://localhost:7200",
+                "http://localhost:5052")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddAutoMapper(typeof(BeaMedicine.Application.Mappings.AppointmentProfile));
@@ -83,6 +96,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseCors("BeaMedicineWeb");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

@@ -13,13 +13,145 @@
     --input-bg: #fff;
     --input-border: #dde3ec;
     --input-focus: #efc4d0;
-    --text-main: #243044; 
-    --text-soft: #6d778c; 
+    --text-main: #243044;
+    --text-soft: #6d778c;
     --danger: #fde8ed;
     --success: #e9f8ef;
     --placeholder: #9ba8bd;
     --icon-color: #9eaac0;
     --divider: rgba(36, 48, 68, .08);
+}
+
+/* Flatpickr — tema BeaMedicine */
+.flatpickr-calendar {
+    border-radius: 12px;
+    border: 1px solid var(--input-border);
+    box-shadow: 0 16px 32px rgba(36, 48, 68, .12);
+    font-family: "Roboto", sans-serif;
+    font-size: 12px;
+    width: 252px !important;
+}
+
+.flatpickr-innerContainer,
+.flatpickr-rContainer,
+.flatpickr-days,
+.dayContainer {
+    width: 252px !important;
+    min-width: 252px !important;
+    max-width: 252px !important;
+}
+
+.flatpickr-day {
+    height: 32px;
+    line-height: 32px;
+    max-width: 32px;
+    font-size: 12px;
+}
+
+.flatpickr-months {
+    padding-top: 4px;
+}
+
+    .flatpickr-months .flatpickr-month {
+        height: 32px;
+    }
+
+.flatpickr-current-month {
+    font-size: 13px;
+    padding-top: 2px;
+}
+
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+        font-size: 13px;
+    }
+
+    .flatpickr-current-month input.cur-year {
+        font-size: 13px;
+        font-weight: 500;
+        font-family: "Roboto", sans-serif;
+    }
+
+.numInputWrapper:hover {
+    background: var(--danger);
+    border-radius: 6px;
+}
+
+span.flatpickr-weekday {
+    font-size: 11px;
+    height: 22px;
+    line-height: 22px;
+}
+
+.flatpickr-weekdays {
+    height: 22px;
+}
+
+.flatpickr-prev-month,
+.flatpickr-next-month {
+    top: 4px;
+}
+
+    .flatpickr-prev-month svg,
+    .flatpickr-next-month svg {
+        width: 12px;
+        height: 12px;
+    }
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+    color: var(--text-dark);
+    fill: var(--text-dark);
+    font-weight: 500;
+}
+
+    .flatpickr-current-month .numInputWrapper:hover,
+    .flatpickr-current-month .flatpickr-monthDropdown-months:hover {
+        background: var(--danger);
+        border-radius: 6px;
+    }
+
+span.flatpickr-weekday {
+    color: var(--text-soft);
+    font-weight: 500;
+}
+
+.flatpickr-day {
+    border-radius: 8px;
+    color: var(--text-dark);
+}
+
+    .flatpickr-day:hover {
+        background: var(--danger);
+        border-color: var(--danger);
+    }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.selected:hover {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--text-dark);
+    }
+
+    .flatpickr-day.today {
+        border-color: var(--primary-color);
+    }
+
+    .flatpickr-day.flatpickr-disabled {
+        color: var(--placeholder);
+    }
+
+.flatpickr-prev-month:hover svg,
+.flatpickr-next-month:hover svg {
+    fill: var(--primary-hover);
+}
+
+.numInputWrapper span.arrowUp:after {
+    border-bottom-color: var(--text-soft);
+}
+
+.numInputWrapper span.arrowDown:after {
+    border-top-color: var(--text-soft);
 }
 
 html, body {
@@ -130,6 +262,55 @@ html, body {
     margin-bottom: 16px;
 }
 
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.role-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.role-tab {
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: .18s;
+}
+
+    .role-tab i {
+        margin-right: 6px;
+    }
+
+    .role-tab:hover {
+        border-color: var(--input-focus);
+    }
+
+    .role-tab.active {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--text-dark);
+    }
+
+select.login-input {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239eaac0' stroke-width='1.6' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 36px;
+}
+
 .input-wrap {
     position: relative;
 }
@@ -167,7 +348,7 @@ html, body {
 
 .invalid-feedback {
     margin-left: 8px;
-    color: #c0566d; 
+    color: #c0566d;
     font-size: 12px;
     font-weight: 600;
 }

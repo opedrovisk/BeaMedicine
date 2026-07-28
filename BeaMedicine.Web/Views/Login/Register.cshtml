@@ -2,15 +2,18 @@
     Layout = null;
     ViewBag.Title = "Cadastro";
 
-    var registerApiEndpoint = Url.Content("~/api/auth/register");
+    var registerApiEndpoint = "https://localhost:7001/api/auth/register";
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
 <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
 
 <div id="app-register" class="auth-page d-flex justify-content-center align-items-center" v-cloak>
     <div class="auth-panel">
@@ -28,6 +31,31 @@
             </div>
 
             <form v-on:submit.prevent="submitRegister" novalidate>
+
+                <div class="role-tabs">
+                    <button type="button" class="role-tab" v-bind:class="{ active: form.role === 'Patient' }" v-on:click="form.role = 'Patient'">
+                        <i class="fas fa-user-nurse"></i>Paciente
+                    </button>
+                    <button type="button" class="role-tab" v-bind:class="{ active: form.role === 'Doctor' }" v-on:click="form.role = 'Doctor'">
+                        <i class="fas fa-user-md"></i>Médica
+                    </button>
+                    <button type="button" class="role-tab" v-bind:class="{ active: form.role === 'Recepcionist' }" v-on:click="form.role = 'Recepcionist'">
+                        <i class="fas fa-user-tie"></i>Recepção
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrap">
+                        <i class="far fa-id-card input-icon"></i>
+                        <input type="text" id="name" v-model.trim="form.name" class="form-control login-input"
+                               :class="{ 'is-invalid': touched.name && !form.name }"
+                               v-on:blur="touched.name = true" placeholder="Nome completo" autocomplete="name" required />
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.name && !form.name">
+                        O nome e obrigatorio.
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <div class="input-wrap">
                         <i class="far fa-user input-icon"></i>
@@ -49,6 +77,67 @@
                     </div>
                     <div class="invalid-feedback" v-if="touched.email && !form.email">
                         O email e obrigatorio.
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <div class="input-wrap">
+                            <i class="fas fa-phone-alt input-icon"></i>
+                            <input type="tel" id="phoneNumber" v-model="form.phoneNumber" class="form-control login-input"
+                                   :class="{ 'is-invalid': touched.phoneNumber && !form.phoneNumber }"
+                                   v-on:input="onPhoneInput" v-on:blur="touched.phoneNumber = true"
+                                   placeholder="Telefone" autocomplete="tel" maxlength="15" required />
+                        </div>
+                        <div class="invalid-feedback" v-if="touched.phoneNumber && !form.phoneNumber">
+                            O telefone e obrigatorio.
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-wrap">
+                            <i class="far fa-calendar-alt input-icon"></i>
+                            <input type="text" id="birthDate" ref="birthDateInput" class="form-control login-input"
+                                   :class="{ 'is-invalid': touched.birthDate && !form.birthDate }"
+                                   placeholder="Dt. nasc." autocomplete="off" readonly required />
+                        </div>
+                        <div class="invalid-feedback" v-if="touched.birthDate && !form.birthDate">
+                            Informe a data de nascimento.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-wrap">
+                        <i class="fas fa-map-marker-alt input-icon"></i>
+                        <input type="text" id="cep" v-model="form.cep" class="form-control login-input"
+                               :class="{ 'is-invalid': touched.cep && !form.cep }"
+                               v-on:input="onCepInput" v-on:blur="touched.cep = true" placeholder="CEP" maxlength="9" required />
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.cep && !form.cep">
+                        O CEP e obrigatorio.
+                    </div>
+                </div>
+
+                <div class="form-group" v-if="form.role === 'Doctor'">
+                    <div class="input-wrap">
+                        <i class="fas fa-stethoscope input-icon"></i>
+                        <select id="speciality" v-model="form.speciality" class="form-control login-input"
+                                :class="{ 'is-invalid': touched.speciality && !form.speciality }"
+                                v-on:blur="touched.speciality = true" required>
+                            <option value="" disabled>Especialidade</option>
+                            <option value="Gynecology">Ginecologia</option>
+                            <option value="Obstetrics">Obstetricia</option>
+                            <option value="Mastology">Mastologia</option>
+                            <option value="FemaleEndocrinology">Endocrinologia feminina</option>
+                            <option value="FemaleNutrition">Nutricao feminina</option>
+                            <option value="FemalePsychology">Psicologia feminina</option>
+                            <option value="FemaleDermatology">Dermatologia feminina</option>
+                            <option value="PelvicPhysiotherapy">Fisioterapia pelvica</option>
+                        </select>
+                    </div>
+                    <div class="invalid-feedback" v-if="touched.speciality && !form.speciality">
+                        Selecione uma especialidade.
                     </div>
                 </div>
 
@@ -108,14 +197,25 @@
     registerApiEndpoint: '@registerApiEndpoint',
     loginUrl: '@loginUrl',
     form: {
+    role: 'Patient',
+    name: '',
     username: '',
     email: '',
+    phoneNumber: '',
+    birthDate: '',
+    cep: '',
+    speciality: '',
     password: '',
     confirmPassword: ''
     },
     touched: {
+    name: false,
     username: false,
     email: false,
+    phoneNumber: false,
+    birthDate: false,
+    cep: false,
+    speciality: false,
     password: false,
     confirmPassword: false
     },
@@ -125,16 +225,42 @@
     };
     },
     methods: {
-    validateForm() {
-    this.touched.username = true;
-    this.touched.email = true;
-    this.touched.password = true;
-    this.touched.confirmPassword = true;
+    maskPhone(value) {
+    const digits = value.replace(/\D/g, '').slice(0, 11);
 
-    const hasRequiredFields = this.form.username && this.form.email && this.form.password;
+    if (digits.length <= 10) {
+    // fixo: (00) 0000-0000
+    return digits
+    .replace(/^(\d{2})(\d)/, '($1) $2')
+    .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+
+    // celular: (00) 00000-0000
+    return digits
+    .replace(/^(\d{2})(\d)/, '($1) $2')
+    .replace(/(\d{5})(\d)/, '$1-$2');
+    },
+    onPhoneInput(event) {
+    this.form.phoneNumber = this.maskPhone(event.target.value);
+    },
+    maskCep(value) {
+    const digits = value.replace(/\D/g, '').slice(0, 8);
+    return digits.replace(/^(\d{5})(\d)/, '$1-$2');
+    },
+    onCepInput(event) {
+    this.form.cep = this.maskCep(event.target.value);
+    },
+    validateForm() {
+    Object.keys(this.touched).forEach(field => this.touched[field] = true);
+
+    const hasRequiredFields = this.form.name && this.form.username && this.form.email
+    && this.form.phoneNumber && this.form.birthDate && this.form.cep
+    && this.form.password;
+
+    const specialityOk = this.form.role !== 'Doctor' || Boolean(this.form.speciality);
     const passwordsMatch = this.form.password === this.form.confirmPassword;
 
-    return Boolean(hasRequiredFields && passwordsMatch);
+    return Boolean(hasRequiredFields && specialityOk && passwordsMatch);
     },
     getErrorMessage(error) {
     const responseData = error?.response?.data;
@@ -150,19 +276,30 @@
     this.successMessage = '';
 
     if (!this.validateForm()) {
-    this.serverError = 'Preencha os campos e confirme a senha corretamente.';
+    this.serverError = 'Preencha os campos obrigatorios e confirme a senha corretamente.';
     return;
     }
 
     this.isSubmitting = true;
 
     try {
-    await axios.post(this.registerApiEndpoint, {
+    const payload = {
     username: this.form.username,
     email: this.form.email,
     password: this.form.password,
-    confirmPassword: this.form.confirmPassword
-    }, {
+    confirmPassword: this.form.confirmPassword,
+    name: this.form.name,
+    phoneNumber: this.form.phoneNumber,
+    birthDate: this.form.birthDate,
+    cep: this.form.cep,
+    role: this.form.role
+    };
+
+    if (this.form.role === 'Doctor') {
+    payload.speciality = this.form.speciality;
+    }
+
+    await axios.post(this.registerApiEndpoint, payload, {
     headers: {
     Accept: 'application/json'
     }
@@ -179,6 +316,25 @@
     this.isSubmitting = false;
     }
     }
+    },
+    mounted() {
+    this.birthDatePicker = flatpickr(this.$refs.birthDateInput, {
+    locale: 'pt',
+    dateFormat: 'd/m/Y',
+    maxDate: 'today',
+    disableMobile: true,
+    monthSelectorType: 'static',
+    onChange: (selectedDates) => {
+    const date = selectedDates[0];
+    this.form.birthDate = date
+    ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    : '';
+    this.touched.birthDate = true;
+    },
+    onClose: () => {
+    this.touched.birthDate = true;
+    }
+    });
     }
     }).mount('#app-register');
 </script>

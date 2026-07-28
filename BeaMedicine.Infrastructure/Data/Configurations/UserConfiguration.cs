@@ -9,7 +9,7 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
 {
     public class UserConfiguration : IEntityTypeConfiguration<User>
     {
-       public void Configure(EntityTypeBuilder<User> builder)
+        public void Configure(EntityTypeBuilder<User> builder)
         {
             builder.ToTable("Users");
 
@@ -29,6 +29,8 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
 
             builder.Property(u => u.CEP).IsRequired().HasMaxLength(10);
 
+            builder.Property(u => u.ProfilePictureUrl).HasMaxLength(300);
+
             builder.HasDiscriminator<string>("UserType")
                    .HasValue<Doctor>("Doctor")
                    .HasValue<Patient>("Patient")
@@ -36,7 +38,7 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
 
             builder.Property(u => u.IdentityUserId)
                    .IsRequired()
-                   .HasMaxLength(450); 
+                   .HasMaxLength(450);
         }
     }
 }
