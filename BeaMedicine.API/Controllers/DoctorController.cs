@@ -157,6 +157,36 @@ namespace BeaMedicine.API.Controllers
 
             return Ok(new { message = "Consulta finalizada.", observations = request.Observations });
         }
+
+        // GET api/doctor/patients
+        [HttpGet("patients")]
+        public async Task<IActionResult> GetPatients()
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .FirstOrDefaultAsync(d => d.IdentityUserId == identityUserId);
+
+            if (doctor is null) return NotFound(new { message = "Médico não encontrado." });
+
+            var patientIds = await _context.Appointments
+                .Where(a => a.DoctorId == doctor.Id)
+                .Select(a => a.PatientId)
+                .Distinct()
+                .ToListAsync();
+
+            var patients = await _context.Patients
+                .Where(p => patientIds.Contains(p.Id))
+                .Select(p => new
+                {
+                    p.Id,
+                    p.Name
+                })
+                .ToListAsync();
+
+            return Ok(patients);
+        }
     }
 
     public record DoctorCancelRequest(string Reason);
