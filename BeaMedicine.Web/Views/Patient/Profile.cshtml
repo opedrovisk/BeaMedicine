@@ -46,6 +46,13 @@
             <i class="ri-arrow-left-line"></i> Voltar ao painel
         </a>
 
+        <div class="dash-hero">
+            <div>
+                <p class="dash-greeting__name">Meu perfil</p>
+                <p class="dash-greeting__sub">Mantenha seus dados sempre atualizados.</p>
+            </div>
+        </div>
+
         <div class="profile-card">
             <p v-if="isLoading" class="dash-empty">Carregando perfil...</p>
 
@@ -72,6 +79,8 @@
                 </div>
 
                 <p class="profile-feedback profile-feedback--error" v-if="photoError">{{ photoError }}</p>
+
+                <p class="dash-card__label" style="margin-top:8px;">Dados pessoais</p>
 
                 <form class="profile-form" v-on:submit.prevent="submitProfile" novalidate>
                     <div class="form-group">
@@ -129,187 +138,187 @@
     const { createApp } = Vue;
 
     createApp({
-    data() {
-    return {
-    loginUrl: '@loginUrl',
-    homeUrl: '@homeUrl',
-    dashboardUrl: '@dashboardUrl',
-    meApiEndpoint: '@meApiEndpoint',
-    photoApiEndpoint: '@photoApiEndpoint',
-    token: null,
-    isLoading: true,
-    isSaving: false,
-    isUploadingPhoto: false,
-    successMessage: '',
-    errorMessage: '',
-    photoError: '',
-    form: {
-    name: '',
-    email: '',
-    phoneNumber: '',
-    birthDate: '',
-    cep: '',
-    profilePictureUrl: ''
-    }
-    };
-    },
-    computed: {
-    initials() {
-    const parts = (this.form.name || 'P').trim().split(' ');
-    const first = parts[0]?.[0] || '';
-    const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
-    return (first + last).toUpperCase();
-    },
-    avatarStyle() {
-    return this.form.profilePictureUrl
-    ? { backgroundImage: `url(${this.form.profilePictureUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : {};
-    }
-    },
-    methods: {
-    maskPhone(value) {
-    const digits = value.replace(/\D/g, '').slice(0, 11);
+        data() {
+            return {
+                loginUrl: '@loginUrl',
+                homeUrl: '@homeUrl',
+                dashboardUrl: '@dashboardUrl',
+                meApiEndpoint: '@meApiEndpoint',
+                photoApiEndpoint: '@photoApiEndpoint',
+                token: null,
+                isLoading: true,
+                isSaving: false,
+                isUploadingPhoto: false,
+                successMessage: '',
+                errorMessage: '',
+                photoError: '',
+                form: {
+                    name: '',
+                    email: '',
+                    phoneNumber: '',
+                    birthDate: '',
+                    cep: '',
+                    profilePictureUrl: ''
+                }
+            };
+        },
+        computed: {
+            initials() {
+                const parts = (this.form.name || 'P').trim().split(' ');
+                const first = parts[0]?.[0] || '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+                return (first + last).toUpperCase();
+            },
+            avatarStyle() {
+                return this.form.profilePictureUrl
+                    ? { backgroundImage: `url(${this.form.profilePictureUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                    : {};
+            }
+        },
+        methods: {
+            maskPhone(value) {
+                const digits = value.replace(/\D/g, '').slice(0, 11);
 
-    if (digits.length <= 10) {
-    return digits
-    .replace(/^(\d{2})(\d)/, '($1) $2')
-    .replace(/(\d{4})(\d)/, '$1-$2');
-    }
+                if (digits.length <= 10) {
+                    return digits
+                        .replace(/^(\d{2})(\d)/, '($1) $2')
+                        .replace(/(\d{4})(\d)/, '$1-$2');
+                }
 
-    return digits
-    .replace(/^(\d{2})(\d)/, '($1) $2')
-    .replace(/(\d{5})(\d)/, '$1-$2');
-    },
-    onPhoneInput(event) {
-    this.form.phoneNumber = this.maskPhone(event.target.value);
-    },
-    maskCep(value) {
-    const digits = value.replace(/\D/g, '').slice(0, 8);
-    return digits.replace(/^(\d{5})(\d)/, '$1-$2');
-    },
-    onCepInput(event) {
-    this.form.cep = this.maskCep(event.target.value);
-    },
-    getAuth() {
-    const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
-    return raw ? JSON.parse(raw) : null;
-    },
-    authHeaders() {
-    return { headers: { Authorization: 'Bearer ' + this.token, Accept: 'application/json' } };
-    },
-    toDateInputValue(value) {
-    if (!value) return '';
-    return new Date(value).toISOString().split('T')[0];
-    },
-    async loadProfile() {
-    this.isLoading = true;
-    try {
-    const response = await axios.get(this.meApiEndpoint, this.authHeaders());
-    const data = response.data;
-    this.form.name = data.name || '';
-    this.form.email = data.email || '';
-    this.form.phoneNumber = data.phoneNumber || '';
-    this.form.birthDate = this.toDateInputValue(data.birthDate);
-    this.form.cep = data.cep || '';
-    this.form.profilePictureUrl = data.profilePictureUrl || '';
-    } catch (error) {
-    this.errorMessage = 'Não foi possível carregar seu perfil.';
-    } finally {
-    this.isLoading = false;
-    }
-    },
-    async submitProfile() {
-    this.successMessage = '';
-    this.errorMessage = '';
+                return digits
+                    .replace(/^(\d{2})(\d)/, '($1) $2')
+                    .replace(/(\d{5})(\d)/, '$1-$2');
+            },
+            onPhoneInput(event) {
+                this.form.phoneNumber = this.maskPhone(event.target.value);
+            },
+            maskCep(value) {
+                const digits = value.replace(/\D/g, '').slice(0, 8);
+                return digits.replace(/^(\d{5})(\d)/, '$1-$2');
+            },
+            onCepInput(event) {
+                this.form.cep = this.maskCep(event.target.value);
+            },
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            authHeaders() {
+                return { headers: { Authorization: 'Bearer ' + this.token, Accept: 'application/json' } };
+            },
+            toDateInputValue(value) {
+                if (!value) return '';
+                return new Date(value).toISOString().split('T')[0];
+            },
+            async loadProfile() {
+                this.isLoading = true;
+                try {
+                    const response = await axios.get(this.meApiEndpoint, this.authHeaders());
+                    const data = response.data;
+                    this.form.name = data.name || '';
+                    this.form.email = data.email || '';
+                    this.form.phoneNumber = data.phoneNumber || '';
+                    this.form.birthDate = this.toDateInputValue(data.birthDate);
+                    this.form.cep = data.cep || '';
+                    this.form.profilePictureUrl = data.profilePictureUrl || '';
+                } catch (error) {
+                    this.errorMessage = 'Não foi possível carregar seu perfil.';
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+            async submitProfile() {
+                this.successMessage = '';
+                this.errorMessage = '';
 
-    if (!this.form.name || !this.form.phoneNumber || !this.form.cep || !this.form.birthDate) {
-    this.errorMessage = 'Preencha nome, telefone, data de nascimento e CEP.';
-    return;
-    }
+                if (!this.form.name || !this.form.phoneNumber || !this.form.cep || !this.form.birthDate) {
+                    this.errorMessage = 'Preencha nome, telefone, data de nascimento e CEP.';
+                    return;
+                }
 
-    this.isSaving = true;
-    try {
-    await axios.put(this.meApiEndpoint, {
-    name: this.form.name,
-    phoneNumber: this.form.phoneNumber,
-    cep: this.form.cep,
-    birthDate: this.form.birthDate
-    }, this.authHeaders());
+                this.isSaving = true;
+                try {
+                    await axios.put(this.meApiEndpoint, {
+                        name: this.form.name,
+                        phoneNumber: this.form.phoneNumber,
+                        cep: this.form.cep,
+                        birthDate: this.form.birthDate
+                    }, this.authHeaders());
 
-    this.successMessage = 'Dados atualizados com sucesso.';
-    } catch (error) {
-    this.errorMessage = error?.response?.data?.message || 'Não foi possível salvar as alterações.';
-    } finally {
-    this.isSaving = false;
-    }
-    },
-    async onPhotoSelected(event) {
-    const file = event.target.files[0];
-    if (!file) return;
+                    this.successMessage = 'Dados atualizados com sucesso.';
+                } catch (error) {
+                    this.errorMessage = error?.response?.data?.message || 'Não foi possível salvar as alterações.';
+                } finally {
+                    this.isSaving = false;
+                }
+            },
+            async onPhotoSelected(event) {
+                const file = event.target.files[0];
+                if (!file) return;
 
-    this.photoError = '';
-    this.isUploadingPhoto = true;
+                this.photoError = '';
+                this.isUploadingPhoto = true;
 
-    const formData = new FormData();
-    formData.append('file', file);
+                const formData = new FormData();
+                formData.append('file', file);
 
-    try {
-    const response = await axios.post(this.photoApiEndpoint, formData, {
-    headers: {
-    Authorization: 'Bearer ' + this.token,
-    'Content-Type': 'multipart/form-data'
-    }
-    });
-    this.form.profilePictureUrl = response.data.profilePictureUrl;
-    } catch (error) {
-    this.photoError = error?.response?.data?.message || 'Não foi possível enviar a foto.';
-    } finally {
-    this.isUploadingPhoto = false;
-    event.target.value = '';
-    }
-    },
-    async removePhoto() {
-    this.photoError = '';
-    try {
-    await axios.delete(this.photoApiEndpoint, this.authHeaders());
-    this.form.profilePictureUrl = '';
-    } catch (error) {
-    this.photoError = 'Não foi possível remover a foto.';
-    }
-    },
-    logout() {
-    localStorage.removeItem('beaMedicine.auth');
-    sessionStorage.removeItem('beaMedicine.auth');
-    window.location.href = this.loginUrl;
-    }
-    },
-    async mounted() {
-    const auth = this.getAuth();
-    if (!auth || !auth.accessToken) {
-    window.location.href = this.loginUrl;
-    return;
-    }
+                try {
+                    const response = await axios.post(this.photoApiEndpoint, formData, {
+                        headers: {
+                            Authorization: 'Bearer ' + this.token,
+                            'Content-Type': 'multipart/form-data'
+                        }
+                    });
+                    this.form.profilePictureUrl = response.data.profilePictureUrl;
+                } catch (error) {
+                    this.photoError = error?.response?.data?.message || 'Não foi possível enviar a foto.';
+                } finally {
+                    this.isUploadingPhoto = false;
+                    event.target.value = '';
+                }
+            },
+            async removePhoto() {
+                this.photoError = '';
+                try {
+                    await axios.delete(this.photoApiEndpoint, this.authHeaders());
+                    this.form.profilePictureUrl = '';
+                } catch (error) {
+                    this.photoError = 'Não foi possível remover a foto.';
+                }
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
 
-    this.token = auth.accessToken;
+            this.token = auth.accessToken;
 
-    this.birthDatePicker = flatpickr(this.$refs.birthDateInput, {
-    locale: 'pt',
-    dateFormat: 'd/m/Y',
-    maxDate: 'today',
-    disableMobile: true,
-    onChange: (selectedDates) => {
-    const date = selectedDates[0];
-    this.form.birthDate = date
-    ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-    : '';
-    }
-    });
+            this.birthDatePicker = flatpickr(this.$refs.birthDateInput, {
+                locale: 'pt',
+                dateFormat: 'd/m/Y',
+                maxDate: 'today',
+                disableMobile: true,
+                onChange: (selectedDates) => {
+                    const date = selectedDates[0];
+                    this.form.birthDate = date
+                        ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+                        : '';
+                }
+            });
 
-    await this.loadProfile();
+            await this.loadProfile();
 
-    if (this.form.birthDate) {
-    this.birthDatePicker.setDate(this.form.birthDate, false);
-    }
-    }
+            if (this.form.birthDate) {
+                this.birthDatePicker.setDate(this.form.birthDate, false);
+            }
+        }
     }).mount('#app-profile');
 </script>

@@ -41,82 +41,108 @@
     </nav>
 
     <main class="dash-main">
-        <p class="dash-greeting__name">Olá, {{ firstName }}</p>
-        <p class="dash-greeting__sub">Bem-vinda de volta ao seu espaço de cuidado.</p>
-
-        <div class="dash-actions">
-            <a v-bind:href="scheduleUrl" class="dash-action dash-action--primary">
-                <span class="dash-action__icon"><i class="ri-calendar-check-line"></i></span>
-                <span>Agendar consulta</span>
-            </a>
-            <a v-bind:href="homeUrl + '#especialidades'" class="dash-action">
-                <span class="dash-action__icon"><i class="ri-stethoscope-line"></i></span>
-                <span>Ver especialidades</span>
-            </a>
-            <a href="#" class="dash-action">
-                <span class="dash-action__icon"><i class="ri-file-text-line"></i></span>
-                <span>Meus relatórios</span>
+        <div class="dash-hero">
+            <div>
+                <p class="dash-greeting__name">Olá, {{ firstName }}</p>
+                <p class="dash-greeting__sub">Bem-vinda de volta ao seu espaço de cuidado.</p>
+            </div>
+            <a v-bind:href="scheduleUrl" class="dash-cta-btn dash-cta-btn--lg">
+                <i class="ri-calendar-check-line"></i> Agendar consulta
             </a>
         </div>
 
         <div class="dash-secondary">
-            <div class="dash-card">
+            <div>
                 <p class="dash-card__label">Próxima consulta</p>
 
                 <div v-if="isLoadingUpcoming" class="dash-empty">Carregando...</div>
 
-                <div v-else-if="nextAppointment" class="dash-appointment">
-                    <div>
-                        <p class="dash-appointment__title">{{ specialityLabel(nextAppointment) }} · {{ doctorName(nextAppointment) }}</p>
-                        <p class="dash-appointment__date">{{ formatDate(nextAppointment.appointmentDate) }}</p>
+                <div v-else-if="nextAppointment" class="dash-ticket">
+                    <div class="dash-ticket__date">
+                        <span class="dash-ticket__day">{{ dayNumber(nextAppointment.appointmentDate) }}</span>
+                        <span class="dash-ticket__month">{{ monthAbbrev(nextAppointment.appointmentDate) }}</span>
                     </div>
-                    <span class="badge-status" v-bind:class="statusClass(nextAppointment.status)">
-                        {{ statusLabel(nextAppointment.status) }}
-                    </span>
+                    <div class="dash-ticket__body">
+                        <div>
+                            <p class="dash-ticket__title">{{ specialityLabel(nextAppointment) }} · {{ doctorName(nextAppointment) }}</p>
+                            <p class="dash-ticket__meta">{{ weekdayTime(nextAppointment.appointmentDate) }}</p>
+                        </div>
+                        <span class="badge-status" v-bind:class="statusClass(nextAppointment.status)">
+                            {{ statusLabel(nextAppointment.status) }}
+                        </span>
+                    </div>
                 </div>
 
-                <div v-else>
+                <div v-else class="dash-ticket" style="flex-direction:column;align-items:center;text-align:center;padding:26px 20px;">
                     <span class="dash-card__icon"><i class="ri-heart-pulse-line"></i></span>
-                    <p class="dash-empty">Você ainda não tem nenhuma consulta agendada.</p>
+                    <p class="dash-empty-block__title">Você ainda não tem nenhuma consulta agendada</p>
+                    <p class="dash-empty-block__sub">Escolha uma especialidade e um horário que funcione para você.</p>
                     <a v-bind:href="scheduleUrl" class="dash-cta-btn">
                         <i class="ri-calendar-check-line"></i> Agendar agora
                     </a>
                 </div>
+
+                <p class="dash-card__label" style="margin-top:28px;" id="historico">Histórico recente</p>
+
+                <div v-if="isLoadingHistory" class="dash-empty">Carregando...</div>
+
+                <div v-else-if="history.length === 0" class="dash-empty-block">
+                    <span class="dash-card__icon"><i class="ri-file-list-3-line"></i></span>
+                    <p class="dash-empty-block__title">Nenhuma consulta anterior por aqui</p>
+                    <p class="dash-empty-block__sub">Suas consultas concluídas vão aparecer nesta linha do tempo.</p>
+                </div>
+
+                <div v-else class="dash-history__item" v-for="appointment in history" v-bind:key="appointment.id">
+                    <div class="dash-history__main">
+                        <div class="dash-history__chip">
+                            <span>{{ dayNumber(appointment.appointmentDate) }}</span>
+                            <small>{{ monthAbbrev(appointment.appointmentDate) }}</small>
+                        </div>
+                        <div>
+                            <p class="dash-history__desc">{{ specialityLabel(appointment) }} · {{ doctorName(appointment) }}</p>
+                            <p class="dash-history__date">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                        </div>
+                    </div>
+                    <span class="badge-status" v-bind:class="statusClass(appointment.status)">
+                        {{ statusLabel(appointment.status) }}
+                    </span>
+                </div>
             </div>
 
             <div class="dash-aside">
+                <div>
+                    <p class="dash-card__label">Acesso rápido</p>
+                    <div class="dash-quicklist">
+                        <a class="dash-quicklist__item" v-bind:href="scheduleUrl">
+                            <i class="ri-calendar-check-line"></i>
+                            <span>Agendar consulta</span>
+                            <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
+                        </a>
+                        <a class="dash-quicklist__item" v-bind:href="scheduleUrl">
+                            <i class="ri-stethoscope-line"></i>
+                            <span>Especialidades disponíveis</span>
+                            <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
+                        </a>
+                        <span class="dash-quicklist__item dash-quicklist__item--disabled">
+                            <i class="ri-file-text-line"></i>
+                            <span>Meus relatórios</span>
+                            <span class="dash-quicklist__soon">Em breve</span>
+                        </span>
+                    </div>
+                </div>
+
                 <div class="dash-card" style="margin-bottom:0;">
                     <p class="dash-card__label">Especialidades</p>
                     <div class="dash-specialties">
-                        <a class="chip" v-bind:href="homeUrl + '#especialidades'">Ginecologia</a>
-                        <a class="chip" v-bind:href="homeUrl + '#especialidades'">Nutrição feminina</a>
-                        <a class="chip" v-bind:href="homeUrl + '#especialidades'">Psicologia</a>
+                        <a class="chip" v-bind:href="scheduleUrl">Ginecologia</a>
+                        <a class="chip" v-bind:href="scheduleUrl">Nutrição feminina</a>
+                        <a class="chip" v-bind:href="scheduleUrl">Psicologia</a>
                     </div>
                 </div>
                 <div class="dash-tip">
                     <p class="dash-tip__label">Dica</p>
                     <p>Consultas de rotina ajudam a acompanhar sua saúde ano a ano.</p>
                 </div>
-            </div>
-        </div>
-
-        <div id="historico">
-            <p class="dash-history__title">Histórico recente</p>
-
-            <div v-if="isLoadingHistory" class="dash-empty">Carregando...</div>
-
-            <div v-else-if="history.length === 0" class="dash-empty">
-                Nenhuma consulta anterior por aqui ainda.
-            </div>
-
-            <div v-else class="dash-history__item" v-for="appointment in history" v-bind:key="appointment.id">
-                <div>
-                    <p class="dash-history__desc">{{ specialityLabel(appointment) }} · {{ doctorName(appointment) }}</p>
-                    <p class="dash-history__date">{{ formatDate(appointment.appointmentDate) }}</p>
-                </div>
-                <span class="badge-status" v-bind:class="statusClass(appointment.status)">
-                    {{ statusLabel(appointment.status) }}
-                </span>
             </div>
         </div>
     </main>
@@ -194,10 +220,17 @@
             statusClass(status) {
                 return 'badge-status--' + status.toLowerCase();
             },
-            formatDate(value) {
+            dayNumber(value) {
+                return new Date(value).toLocaleDateString('pt-BR', { day: '2-digit' });
+            },
+            monthAbbrev(value) {
+                return new Date(value).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
+            },
+            weekdayTime(value) {
                 const date = new Date(value);
-                return date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'long' })
-                    + ' · ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const weekday = date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+                const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                return weekday.charAt(0).toUpperCase() + weekday.slice(1) + ' · ' + time;
             },
             async loadDoctors(token) {
                 const response = await axios.get(this.doctorsApiEndpoint, this.authHeaders(token));
