@@ -350,6 +350,83 @@ html, body {
         color: var(--white);
     }
 
+.dash-cta-btn--ghost {
+    background: transparent;
+    color: var(--danger-text);
+    border: 1px solid var(--danger-text);
+}
+
+    .dash-cta-btn--ghost:hover {
+        background: var(--danger-bg);
+        color: var(--danger-text);
+    }
+
+.dash-cta-btn--sm {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    margin-top: 0;
+}
+
+.dash-nav__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--danger-text);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+/* Doctor pending queue */
+.dash-pending-item {
+    background: var(--white);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.dash-pending-item__actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.dash-pending-item__reject-box {
+    width: 100%;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+}
+
+    .dash-pending-item__reject-box textarea {
+        width: 100%;
+        resize: vertical;
+        min-height: 60px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-family: 'Roboto', sans-serif;
+        font-size: 13px;
+        color: var(--text-dark);
+    }
+
+.dash-pending-item__reject-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
 .dash-card__icon {
     display: flex;
     align-items: center;
