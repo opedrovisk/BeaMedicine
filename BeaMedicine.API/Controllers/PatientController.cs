@@ -1,4 +1,5 @@
 ﻿using BeaMedicine.Application.DTOs;
+using BeaMedicine.Domain.Enums;
 using BeaMedicine.Application.Interfaces;
 using BeaMedicine.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
@@ -111,7 +112,7 @@ namespace BeaMedicine.API.Controllers
             if (appointment is null)
                 return NotFound(new { message = "Consulta não encontrada." });
 
-            if (appointment.Status == Domain.Entities.Appointment.AppointmentStatus.Cancelled)
+            if (appointment.Status == Domain.Enums.AppointmentStatus.Cancelled)
                 return BadRequest(new { message = "Consulta já está cancelada." });
 
             await _appointmentService.CancelAppointmentAsync(id);

@@ -29,10 +29,6 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
 
             builder.HasOne<Patient>().WithMany().HasForeignKey(a => a.PatientId).OnDelete(DeleteBehavior.Restrict);
 
-            builder.Property(a => a.DoctorId).IsRequired();
-
-            builder.Property(a => a.PatientId).IsRequired();
-
         }
     }
 }

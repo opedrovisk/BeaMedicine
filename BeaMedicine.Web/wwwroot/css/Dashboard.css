@@ -622,8 +622,7 @@ html, body {
     white-space: nowrap;
 }
 
-.badge-status--confirmed,
-.badge-status--scheduled {
+.badge-status--confirmed {
     background: var(--danger-bg);
     color: var(--danger-text);
 }
@@ -633,9 +632,14 @@ html, body {
     color: var(--success-text);
 }
 
-.badge-status--requested {
+.badge-status--pendingdoctorapproval {
     background: var(--shape);
     color: #8a6d2f;
+}
+
+.badge-status--reschedulerequested {
+    background: #fdf1d6;
+    color: #a06a1f;
 }
 
 .badge-status--cancelled,

@@ -1,4 +1,5 @@
 ﻿using BeaMedicine.Domain.Entities;
+using BeaMedicine.Domain.Enums;
 using BeaMedicine.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -61,7 +62,7 @@ namespace BeaMedicine.API.Controllers
 
             var appointments = await _context.Appointments
                 .Where(a => a.DoctorId == doctor.Id
-                         && a.Status == Appointment.AppointmentStatus.Requested)
+                         && a.Status == AppointmentStatus.PendingDoctorApproval)
                 .OrderBy(a => a.AppointmentDate)
                 .Select(a => new
                 {
@@ -94,7 +95,7 @@ namespace BeaMedicine.API.Controllers
             if (appointment is null)
                 return NotFound(new { message = "Consulta não encontrada." });
 
-            if (appointment.Status != Appointment.AppointmentStatus.Requested)
+            if (appointment.Status != AppointmentStatus.PendingDoctorApproval)
                 return BadRequest(new { message = "Apenas consultas solicitadas podem ser confirmadas." });
 
             appointment.Confirm();
@@ -121,7 +122,7 @@ namespace BeaMedicine.API.Controllers
             if (appointment is null)
                 return NotFound(new { message = "Consulta não encontrada." });
 
-            if (appointment.Status == Appointment.AppointmentStatus.Cancelled)
+            if (appointment.Status == AppointmentStatus.Cancelled)
                 return BadRequest(new { message = "Consulta já está cancelada." });
 
             appointment.Cancel();
@@ -148,7 +149,7 @@ namespace BeaMedicine.API.Controllers
             if (appointment is null)
                 return NotFound(new { message = "Consulta não encontrada." });
 
-            if (appointment.Status != Appointment.AppointmentStatus.Confirmed)
+            if (appointment.Status != AppointmentStatus.Confirmed)
                 return BadRequest(new { message = "Apenas consultas confirmadas podem ser finalizadas." });
 
             appointment.Complete();
