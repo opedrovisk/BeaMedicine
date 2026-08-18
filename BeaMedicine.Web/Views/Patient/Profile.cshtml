@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
@@ -19,6 +20,7 @@
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
 
 <div id="app-profile" v-cloak>
 
@@ -78,8 +80,6 @@
                     </div>
                 </div>
 
-                <p class="profile-feedback profile-feedback--error" v-if="photoError">{{ photoError }}</p>
-
                 <p class="dash-card__label" style="margin-top:8px;">Dados pessoais</p>
 
                 <form class="profile-form" v-on:submit.prevent="submitProfile" novalidate>
@@ -125,8 +125,6 @@
                         <button type="submit" class="btn-auth" style="max-width:220px;" :disabled="isSaving">
                             {{ isSaving ? 'SALVANDO...' : 'SALVAR ALTERAÇÕES' }}
                         </button>
-                        <p class="profile-feedback profile-feedback--success" v-if="successMessage">{{ successMessage }}</p>
-                        <p class="profile-feedback profile-feedback--error" v-if="errorMessage">{{ errorMessage }}</p>
                     </div>
                 </form>
             </div>
@@ -149,9 +147,6 @@
                 isLoading: true,
                 isSaving: false,
                 isUploadingPhoto: false,
-                successMessage: '',
-                errorMessage: '',
-                photoError: '',
                 form: {
                     name: '',
                     email: '',
@@ -222,17 +217,14 @@
                     this.form.cep = data.cep || '';
                     this.form.profilePictureUrl = data.profilePictureUrl || '';
                 } catch (error) {
-                    this.errorMessage = 'Não foi possível carregar seu perfil.';
+                    this.$toast.error('Não foi possível carregar seu perfil.');
                 } finally {
                     this.isLoading = false;
                 }
             },
             async submitProfile() {
-                this.successMessage = '';
-                this.errorMessage = '';
-
                 if (!this.form.name || !this.form.phoneNumber || !this.form.cep || !this.form.birthDate) {
-                    this.errorMessage = 'Preencha nome, telefone, data de nascimento e CEP.';
+                    this.$toast.error('Preencha nome, telefone, data de nascimento e CEP.');
                     return;
                 }
 
@@ -245,9 +237,9 @@
                         birthDate: this.form.birthDate
                     }, this.authHeaders());
 
-                    this.successMessage = 'Dados atualizados com sucesso.';
+                    this.$toast.success('Dados atualizados com sucesso.');
                 } catch (error) {
-                    this.errorMessage = error?.response?.data?.message || 'Não foi possível salvar as alterações.';
+                    this.$toast.error(error?.response?.data?.message || 'Não foi possível salvar as alterações.');
                 } finally {
                     this.isSaving = false;
                 }
@@ -256,7 +248,6 @@
                 const file = event.target.files[0];
                 if (!file) return;
 
-                this.photoError = '';
                 this.isUploadingPhoto = true;
 
                 const formData = new FormData();
@@ -271,19 +262,18 @@
                     });
                     this.form.profilePictureUrl = response.data.profilePictureUrl;
                 } catch (error) {
-                    this.photoError = error?.response?.data?.message || 'Não foi possível enviar a foto.';
+                    this.$toast.error(error?.response?.data?.message || 'Não foi possível enviar a foto.');
                 } finally {
                     this.isUploadingPhoto = false;
                     event.target.value = '';
                 }
             },
             async removePhoto() {
-                this.photoError = '';
                 try {
                     await axios.delete(this.photoApiEndpoint, this.authHeaders());
                     this.form.profilePictureUrl = '';
                 } catch (error) {
-                    this.photoError = 'Não foi possível remover a foto.';
+                    this.$toast.error('Não foi possível remover a foto.');
                 }
             },
             logout() {
@@ -320,5 +310,5 @@
                 this.birthDatePicker.setDate(this.form.birthDate, false);
             }
         }
-    }).mount('#app-profile');
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-profile');
 </script>

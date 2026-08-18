@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <Folder Include="Views\Account\" />
-    <Folder Include="Views\Doctor\" />
     <Folder Include="Views\Appointment\" />
   </ItemGroup>
 

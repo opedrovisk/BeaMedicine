@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
@@ -20,6 +21,7 @@
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
 
 <style>
     /* Essa tela tem seu próprio clima visual — sem a mancha creme de canto usada nas demais */
@@ -159,10 +161,16 @@
                 {{ specialityLabel(selectedDoctor.speciality) }} · {{ selectedDoctor.name }}
             </p>
 
-            <p class="profile-feedback profile-feedback--error" v-if="errorMessage">{{ errorMessage }}</p>
-            <p class="profile-feedback profile-feedback--success" v-if="successMessage">{{ successMessage }}</p>
+            <div v-if="isSubmitted" class="dash-empty-block" style="margin-top:12px;">
+                <span class="dash-card__icon"><i class="ri-checkbox-circle-line"></i></span>
+                <p class="dash-empty-block__title">Consulta solicitada com sucesso!</p>
+                <p class="dash-empty-block__sub">Você vai receber a confirmação no seu painel.</p>
+                <a v-bind:href="dashboardUrl" class="dash-cta-btn">
+                    <i class="ri-arrow-left-line"></i> Voltar ao painel
+                </a>
+            </div>
 
-            <div class="step-actions" v-if="!successMessage">
+            <div class="step-actions" v-if="!isSubmitted">
                 <button type="button" class="step-back" v-on:click="step = 2">Voltar</button>
                 <button type="button" class="btn-auth" style="max-width:220px;" v-bind:disabled="!appointmentDate || isSubmitting" v-on:click="submitAppointment">
                     {{ isSubmitting ? 'AGENDANDO...' : 'CONFIRMAR AGENDAMENTO' }}
@@ -203,8 +211,7 @@
                 appointmentDate: '',
                 description: '',
                 isSubmitting: false,
-                errorMessage: '',
-                successMessage: ''
+                isSubmitted: false
             };
         },
         computed: {
@@ -242,15 +249,14 @@
                     const response = await axios.get(this.doctorsApiEndpoint, this.authHeaders());
                     this.doctors = response.data;
                 } catch (error) {
-                    this.errorMessage = 'Não foi possível carregar as médicas.';
+                    this.$toast.error('Não foi possível carregar as médicas.');
                 } finally {
                     this.isLoadingDoctors = false;
                 }
             },
             async submitAppointment() {
-                this.errorMessage = '';
                 if (!this.selectedDoctorId || !this.appointmentDate) {
-                    this.errorMessage = 'Escolha a médica e a data da consulta.';
+                    this.$toast.error('Escolha a médica e a data da consulta.');
                     return;
                 }
 
@@ -262,9 +268,10 @@
                         description: this.description || this.specialityLabel(this.selectedSpeciality)
                     }, this.authHeaders());
 
-                    this.successMessage = 'Consulta solicitada com sucesso! Você receberá a confirmação no seu painel.';
+                    this.$toast.success('Consulta solicitada com sucesso!');
+                    this.isSubmitted = true;
                 } catch (error) {
-                    this.errorMessage = error?.response?.data?.message || 'Não foi possível agendar a consulta.';
+                    this.$toast.error(error?.response?.data?.message || 'Não foi possível agendar a consulta.');
                 } finally {
                     this.isSubmitting = false;
                 }
@@ -304,5 +311,5 @@
                 this.chooseSpeciality(preselected);
             }
         }
-    }).mount('#app-schedule');
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-schedule');
 </script>
