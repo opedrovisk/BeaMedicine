@@ -5,6 +5,7 @@
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
     var indexUrl = Url.Action("Index", "Doctor") ?? "/doctor";
+    var profileUrl = Url.Action("Profile", "Doctor") ?? "/doctor/profile";
     var pendingApiEndpoint = "https://localhost:7001/api/doctor/appointments/pending";
     var patientsApiEndpoint = "https://localhost:7001/api/doctor/patients";
     var confirmApiEndpoint = "https://localhost:7001/api/doctor/appointments";
@@ -33,6 +34,7 @@
                     <span v-if="pending.length > 0" class="dash-nav__badge">{{ pending.length }}</span>
                 </a>
             </li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
         <div class="dash-nav__user">
             <div class="dash-nav__avatar">
@@ -100,6 +102,7 @@
                 homeUrl: '@homeUrl',
                 loginUrl: '@loginUrl',
                 indexUrl: '@indexUrl',
+                profileUrl: '@profileUrl',
                 pendingApiEndpoint: '@pendingApiEndpoint',
                 patientsApiEndpoint: '@patientsApiEndpoint',
                 confirmApiEndpoint: '@confirmApiEndpoint',

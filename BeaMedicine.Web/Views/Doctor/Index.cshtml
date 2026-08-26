@@ -5,6 +5,7 @@
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
     var pendingUrl = Url.Action("Pending", "Doctor") ?? "/doctor/pending";
+    var profileUrl = Url.Action("Profile", "Doctor") ?? "/doctor/profile";
     var appointmentsApiEndpoint = "https://localhost:7001/api/doctor/appointments";
     var patientsApiEndpoint = "https://localhost:7001/api/doctor/patients";
 }
@@ -30,6 +31,7 @@
                     <span v-if="pendingCount > 0" class="dash-nav__badge">{{ pendingCount }}</span>
                 </a>
             </li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
         <div class="dash-nav__user">
             <div class="dash-nav__avatar">
@@ -117,11 +119,11 @@
                             <span v-if="pendingCount > 0" class="dash-nav__badge" style="margin-left:0;">{{ pendingCount }}</span>
                             <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
                         </a>
-                        <span class="dash-quicklist__item dash-quicklist__item--disabled">
+                        <a class="dash-quicklist__item" v-bind:href="profileUrl">
                             <i class="ri-user-line"></i>
                             <span>Meu perfil</span>
-                            <span class="dash-quicklist__soon">Em breve</span>
-                        </span>
+                            <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
+                        </a>
                     </div>
                 </div>
 
@@ -143,6 +145,7 @@
                 homeUrl: '@homeUrl',
                 loginUrl: '@loginUrl',
                 pendingUrl: '@pendingUrl',
+                profileUrl: '@profileUrl',
                 appointmentsApiEndpoint: '@appointmentsApiEndpoint',
                 patientsApiEndpoint: '@patientsApiEndpoint',
                 userName: '',

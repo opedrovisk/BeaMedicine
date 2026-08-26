@@ -11,4 +11,8 @@
     <Folder Include="Views\Appointment\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\BeaMedicine.API\BeaMedicine.API.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -2,6 +2,7 @@
 using BeaMedicine.Domain.Enums;
 using BeaMedicine.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -13,14 +14,18 @@ namespace BeaMedicine.API.Controllers
     [Authorize(Roles = "Doctor")]
     public class DoctorController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private static readonly string[] AllowedPhotoExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
+        private const long MaxPhotoSizeBytes = 3 * 1024 * 1024; 
 
-        public DoctorController(AppDbContext context)
+        private readonly AppDbContext _context;
+        private readonly IWebHostEnvironment _environment;
+
+        public DoctorController(AppDbContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _environment = environment;
         }
 
-        // GET api/doctor/appointments
         [HttpGet("appointments")]
         public async Task<IActionResult> GetAppointments()
         {
@@ -48,7 +53,6 @@ namespace BeaMedicine.API.Controllers
             return Ok(appointments);
         }
 
-        // GET api/doctor/appointments/pending
         [HttpGet("appointments/pending")]
         public async Task<IActionResult> GetPending()
         {
@@ -77,7 +81,6 @@ namespace BeaMedicine.API.Controllers
             return Ok(appointments);
         }
 
-        // PATCH api/doctor/appointments/{id}/confirm
         [HttpPatch("appointments/{id:guid}/confirm")]
         public async Task<IActionResult> ConfirmAppointment(Guid id)
         {
@@ -104,7 +107,6 @@ namespace BeaMedicine.API.Controllers
             return Ok(new { message = "Consulta confirmada." });
         }
 
-        // PATCH api/doctor/appointments/{id}/cancel
         [HttpPatch("appointments/{id:guid}/cancel")]
         public async Task<IActionResult> CancelAppointment(Guid id, [FromBody] DoctorCancelRequest request)
         {
@@ -131,7 +133,6 @@ namespace BeaMedicine.API.Controllers
             return Ok(new { message = "Consulta cancelada.", reason = request.Reason });
         }
 
-        // PATCH api/doctor/appointments/{id}/complete
         [HttpPatch("appointments/{id:guid}/complete")]
         public async Task<IActionResult> CompleteAppointment(Guid id, [FromBody] CompleteAppointmentRequest request)
         {
@@ -158,7 +159,6 @@ namespace BeaMedicine.API.Controllers
             return Ok(new { message = "Consulta finalizada.", observations = request.Observations });
         }
 
-        // GET api/doctor/patients
         [HttpGet("patients")]
         public async Task<IActionResult> GetPatients()
         {
@@ -186,6 +186,141 @@ namespace BeaMedicine.API.Controllers
                 .ToListAsync();
 
             return Ok(patients);
+        }
+
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMe()
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .FirstOrDefaultAsync(d => d.IdentityUserId == identityUserId);
+
+            if (doctor is null) return NotFound(new { message = "Médico não encontrado." });
+
+            return Ok(new
+            {
+                doctor.Id,
+                doctor.Name,
+                doctor.Email,
+                doctor.PhoneNumber,
+                doctor.BirthDate,
+                doctor.CEP,
+                doctor.ProfilePictureUrl,
+                Speciality = doctor.Speciality.ToString()
+            });
+        }
+
+        [HttpPut("me")]
+        public async Task<IActionResult> UpdateMe([FromBody] UpdateProfileRequest request)
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .FirstOrDefaultAsync(d => d.IdentityUserId == identityUserId);
+
+            if (doctor is null) return NotFound(new { message = "Médico não encontrado." });
+
+            if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.PhoneNumber) || string.IsNullOrWhiteSpace(request.CEP))
+                return BadRequest(new { message = "Nome, telefone e CEP são obrigatórios." });
+
+            doctor.UpdateProfile(request.Name, request.PhoneNumber, request.CEP, request.BirthDate);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                doctor.Id,
+                doctor.Name,
+                doctor.Email,
+                doctor.PhoneNumber,
+                doctor.BirthDate,
+                doctor.CEP,
+                doctor.ProfilePictureUrl,
+                Speciality = doctor.Speciality.ToString()
+            });
+        }
+
+        [HttpPost("me/photo")]
+        public async Task<IActionResult> UploadPhoto(IFormFile file)
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .FirstOrDefaultAsync(d => d.IdentityUserId == identityUserId);
+
+            if (doctor is null) return NotFound(new { message = "Médico não encontrado." });
+
+            if (file is null || file.Length == 0)
+                return BadRequest(new { message = "Selecione um arquivo de imagem." });
+
+            if (file.Length > MaxPhotoSizeBytes)
+                return BadRequest(new { message = "A imagem deve ter no máximo 3 MB." });
+
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (!AllowedPhotoExtensions.Contains(extension))
+                return BadRequest(new { message = "Formato inválido. Use JPG, PNG ou WEBP." });
+
+            var uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "profile-pictures");
+            Directory.CreateDirectory(uploadsFolder);
+
+            if (!string.IsNullOrWhiteSpace(doctor.ProfilePictureUrl))
+            {
+                var previousLocalPath = GetLocalPathFromUrl(doctor.ProfilePictureUrl);
+                if (previousLocalPath is not null && System.IO.File.Exists(previousLocalPath))
+                    System.IO.File.Delete(previousLocalPath);
+            }
+
+            var fileName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(uploadsFolder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var publicUrl = $"{Request.Scheme}://{Request.Host}/uploads/profile-pictures/{fileName}";
+            doctor.SetProfilePicture(publicUrl);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { profilePictureUrl = publicUrl });
+        }
+
+        [HttpDelete("me/photo")]
+        public async Task<IActionResult> DeletePhoto()
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .FirstOrDefaultAsync(d => d.IdentityUserId == identityUserId);
+
+            if (doctor is null) return NotFound(new { message = "Médico não encontrado." });
+
+            if (!string.IsNullOrWhiteSpace(doctor.ProfilePictureUrl))
+            {
+                var localPath = GetLocalPathFromUrl(doctor.ProfilePictureUrl);
+                if (localPath is not null && System.IO.File.Exists(localPath))
+                    System.IO.File.Delete(localPath);
+            }
+
+            doctor.SetProfilePicture(null);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        private string? GetLocalPathFromUrl(string? profilePictureUrl)
+        {
+            if (string.IsNullOrWhiteSpace(profilePictureUrl)) return null;
+
+            var relativePath = Uri.TryCreate(profilePictureUrl, UriKind.Absolute, out var uri)
+                ? uri.AbsolutePath
+                : profilePictureUrl;
+
+            return Path.Combine(_environment.WebRootPath, relativePath.TrimStart('/'));
         }
     }
 
