@@ -402,14 +402,14 @@ html, body {
     flex-shrink: 0;
 }
 
-.dash-pending-item__reject-box {
+.dash-inline-form {
     width: 100%;
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid var(--border-soft);
 }
 
-    .dash-pending-item__reject-box textarea {
+    .dash-inline-form textarea {
         width: 100%;
         resize: vertical;
         min-height: 60px;
@@ -421,7 +421,7 @@ html, body {
         color: var(--text-dark);
     }
 
-.dash-pending-item__reject-actions {
+.dash-inline-form__actions {
     display: flex;
     gap: 8px;
     margin-top: 8px;

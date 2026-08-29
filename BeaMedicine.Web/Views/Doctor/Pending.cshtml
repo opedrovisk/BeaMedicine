@@ -78,9 +78,9 @@
                 </button>
             </div>
 
-            <div class="dash-pending-item__reject-box" v-if="rejectingId === appointment.id">
+            <div class="dash-inline-form" v-if="rejectingId === appointment.id">
                 <textarea v-model="rejectReason" placeholder="Explique brevemente o motivo da recusa para a paciente..."></textarea>
-                <div class="dash-pending-item__reject-actions">
+                <div class="dash-inline-form__actions">
                     <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="rejectAppointment(appointment.id)" v-bind:disabled="isSubmitting || !rejectReason.trim()">
                         Confirmar recusa
                     </button>

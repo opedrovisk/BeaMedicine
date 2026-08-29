@@ -12,10 +12,12 @@
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
 
 <div id="app-doctor" v-cloak>
 
@@ -66,7 +68,7 @@
                     <p class="dash-empty-block__sub">Assim que você aprovar uma solicitação, ela aparece aqui.</p>
                 </div>
 
-                <div v-else class="dash-ticket" v-for="appointment in upcomingConfirmed" v-bind:key="appointment.id" style="margin-bottom:12px;">
+                <div v-else class="dash-ticket" v-for="appointment in upcomingConfirmed" v-bind:key="appointment.id" style="margin-bottom:12px;flex-wrap:wrap;">
                     <div class="dash-ticket__date">
                         <span class="dash-ticket__day">{{ dayNumber(appointment.appointmentDate) }}</span>
                         <span class="dash-ticket__month">{{ monthAbbrev(appointment.appointmentDate) }}</span>
@@ -76,9 +78,26 @@
                             <p class="dash-ticket__title">{{ patientName(appointment) }}</p>
                             <p class="dash-ticket__meta">{{ weekdayTime(appointment.appointmentDate) }}</p>
                         </div>
-                        <span class="badge-status" v-bind:class="statusClass(appointment.status)">
-                            {{ statusLabel(appointment.status) }}
-                        </span>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="badge-status" v-bind:class="statusClass(appointment.status)">
+                                {{ statusLabel(appointment.status) }}
+                            </span>
+                            <button v-if="finalizingId !== appointment.id" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startFinalize(appointment.id)">
+                                <i class="ri-check-double-line"></i> Finalizar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="dash-inline-form" v-if="finalizingId === appointment.id">
+                        <textarea v-model="observationsText" placeholder="Observações da consulta (opcional)..."></textarea>
+                        <div class="dash-inline-form__actions">
+                            <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="completeAppointment(appointment.id)" v-bind:disabled="isSubmitting">
+                                Confirmar finalização
+                            </button>
+                            <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="cancelFinalize" v-bind:disabled="isSubmitting">
+                                Voltar
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -152,6 +171,9 @@
                 appointments: [],
                 patients: {},
                 isLoading: true,
+                isSubmitting: false,
+                finalizingId: null,
+                observationsText: '',
                 statusLabels: {
                     PendingDoctorApproval: 'Aguardando aprovação',
                     RescheduleRequested: 'Reagendamento solicitado',
@@ -232,6 +254,34 @@
                     this.isLoading = false;
                 }
             },
+            startFinalize(id) {
+                this.finalizingId = id;
+                this.observationsText = '';
+            },
+            cancelFinalize() {
+                this.finalizingId = null;
+                this.observationsText = '';
+            },
+            async completeAppointment(id) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(
+                        this.appointmentsApiEndpoint + '/' + id + '/complete',
+                        { observations: this.observationsText.trim() },
+                        this.authHeaders(auth.accessToken)
+                    );
+                    const appointment = this.appointments.find(a => a.id === id);
+                    if (appointment) appointment.status = 'Completed';
+                    this.finalizingId = null;
+                    this.observationsText = '';
+                    this.$toast.success('Consulta finalizada.');
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível finalizar a consulta.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
             logout() {
                 localStorage.removeItem('beaMedicine.auth');
                 sessionStorage.removeItem('beaMedicine.auth');
@@ -250,5 +300,5 @@
             await this.loadAppointments(auth.accessToken);
             await this.loadPatients(auth.accessToken);
         }
-    }).mount('#app-doctor');
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-doctor');
 </script>
