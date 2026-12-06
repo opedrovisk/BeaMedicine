@@ -473,3 +473,10 @@ select.login-input {
         font-size: 24px;
     }
 }
+
+.auth-hint {
+    margin: 0 0 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-soft);
+}

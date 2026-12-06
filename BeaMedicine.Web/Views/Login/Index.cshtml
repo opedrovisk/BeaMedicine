@@ -4,7 +4,7 @@
 
     var loginApiEndpoint = "https://localhost:7001/api/auth/login";
     var registerUrl = Url.Action("Register", "Login") ?? "/login/register";
-    var forgotPasswordUrl = Url.Content("~/account/forgot-password");
+    var forgotPasswordUrl = Url.Action("ForgotPassword", "Login") ?? "/login/forgotpassword";
 
     var patientDashboardUrl = Url.Action("Index", "Patient") ?? "/patient";
     var doctorDashboardUrl = Url.Action("Index", "Doctor") ?? "/doctor";
