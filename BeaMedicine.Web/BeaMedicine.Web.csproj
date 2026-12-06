@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -8,8 +8,11 @@
 
   <ItemGroup>
     <Folder Include="Views\Account\" />
-    <Folder Include="Views\Doctor\" />
     <Folder Include="Views\Appointment\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BeaMedicine.API\BeaMedicine.API.csproj" />
   </ItemGroup>
 
 </Project>

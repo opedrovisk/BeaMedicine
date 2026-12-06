@@ -1,0 +1,321 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Painel da Médica";
+
+    var loginUrl = Url.Action("Index", "Login") ?? "/login";
+    var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var pendingUrl = Url.Action("Pending", "Doctor") ?? "/doctor/pending";
+    var profileUrl = Url.Action("Profile", "Doctor") ?? "/doctor/profile";
+    var appointmentsApiEndpoint = "https://localhost:7001/api/doctor/appointments";
+    var patientsApiEndpoint = "https://localhost:7001/api/doctor/patients";
+    var meApiEndpoint = "https://localhost:7001/api/doctor/me";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
+
+<div id="app-doctor" v-cloak>
+
+    <nav class="dash-nav">
+        <a class="dash-nav__logo" v-bind:href="homeUrl">
+            <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" />
+        </a>
+        <ul class="dash-nav__links">
+            <li><a href="#" class="active"><i class="ri-home-5-line"></i> Início</a></li>
+            <li>
+                <a v-bind:href="pendingUrl">
+                    <i class="ri-time-line"></i> Pendentes
+                    <span v-if="pendingCount > 0" class="dash-nav__badge">{{ pendingCount }}</span>
+                </a>
+            </li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
+        </ul>
+        <div class="dash-nav__user">
+            <div class="dash-nav__avatar" v-bind:style="avatarStyle">
+                <span v-if="!profilePictureUrl">{{ initials }}</span>
+            </div>
+            <button type="button" class="dash-nav__logout" v-on:click="logout">
+                <i class="ri-logout-box-r-line"></i> Sair
+            </button>
+        </div>
+    </nav>
+
+    <main class="dash-main">
+        <div class="dash-hero">
+            <div>
+                <p class="dash-greeting__name">Olá, {{ firstName }}</p>
+                <p class="dash-greeting__sub">Aqui está a agenda das suas pacientes.</p>
+            </div>
+            <a v-if="pendingCount > 0" v-bind:href="pendingUrl" class="dash-cta-btn dash-cta-btn--lg">
+                <i class="ri-time-line"></i> {{ pendingCount }} aguardando aprovação
+            </a>
+        </div>
+
+        <div class="dash-secondary">
+            <div>
+                <p class="dash-card__label">Próximas consultas confirmadas</p>
+
+                <div v-if="isLoading" class="dash-empty">Carregando...</div>
+
+                <div v-else-if="upcomingConfirmed.length === 0" class="dash-ticket" style="flex-direction:column;align-items:center;text-align:center;padding:26px 20px;">
+                    <span class="dash-card__icon"><i class="ri-calendar-check-line"></i></span>
+                    <p class="dash-empty-block__title">Nenhuma consulta confirmada por enquanto</p>
+                    <p class="dash-empty-block__sub">Assim que você aprovar uma solicitação, ela aparece aqui.</p>
+                </div>
+
+                <div v-else class="dash-ticket" v-for="appointment in upcomingConfirmed" v-bind:key="appointment.id" style="margin-bottom:12px;flex-wrap:wrap;">
+                    <div class="dash-ticket__date">
+                        <span class="dash-ticket__day">{{ dayNumber(appointment.appointmentDate) }}</span>
+                        <span class="dash-ticket__month">{{ monthAbbrev(appointment.appointmentDate) }}</span>
+                    </div>
+                    <div class="dash-ticket__body">
+                        <div>
+                            <p class="dash-ticket__title">{{ patientName(appointment) }}</p>
+                            <p class="dash-ticket__meta">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="badge-status" v-bind:class="statusClass(appointment.status)">
+                                {{ statusLabel(appointment.status) }}
+                            </span>
+                            <button v-if="finalizingId !== appointment.id" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startFinalize(appointment.id)">
+                                <i class="ri-check-double-line"></i> Finalizar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="dash-inline-form" v-if="finalizingId === appointment.id">
+                        <textarea v-model="observationsText" placeholder="Observações da consulta (opcional)..."></textarea>
+                        <div class="dash-inline-form__actions">
+                            <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="completeAppointment(appointment.id)" v-bind:disabled="isSubmitting">
+                                Confirmar finalização
+                            </button>
+                            <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="cancelFinalize" v-bind:disabled="isSubmitting">
+                                Voltar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="dash-card__label" style="margin-top:28px;" id="historico">Histórico recente</p>
+
+                <div v-if="isLoading" class="dash-empty">Carregando...</div>
+
+                <div v-else-if="history.length === 0" class="dash-empty-block">
+                    <span class="dash-card__icon"><i class="ri-file-list-3-line"></i></span>
+                    <p class="dash-empty-block__title">Nenhuma consulta concluída por aqui</p>
+                    <p class="dash-empty-block__sub">Consultas finalizadas ou canceladas vão aparecer nesta linha do tempo.</p>
+                </div>
+
+                <div v-else class="dash-history__item" v-for="appointment in history" v-bind:key="appointment.id">
+                    <div class="dash-history__main">
+                        <div class="dash-history__chip">
+                            <span>{{ dayNumber(appointment.appointmentDate) }}</span>
+                            <small>{{ monthAbbrev(appointment.appointmentDate) }}</small>
+                        </div>
+                        <div>
+                            <p class="dash-history__desc">{{ patientName(appointment) }}</p>
+                            <p class="dash-history__date">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                            <p v-if="appointment.status === 'Cancelled' && appointment.cancellationReason" class="dash-history__date">Motivo: {{ appointment.cancellationReason }}</p>
+                        </div>
+                    </div>
+                    <span class="badge-status" v-bind:class="statusClass(appointment.status)">
+                        {{ statusLabel(appointment.status) }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="dash-aside">
+                <div>
+                    <p class="dash-card__label">Acesso rápido</p>
+                    <div class="dash-quicklist">
+                        <a class="dash-quicklist__item" v-bind:href="pendingUrl">
+                            <i class="ri-time-line"></i>
+                            <span>Consultas pendentes</span>
+                            <span v-if="pendingCount > 0" class="dash-nav__badge" style="margin-left:0;">{{ pendingCount }}</span>
+                            <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
+                        </a>
+                        <a class="dash-quicklist__item" v-bind:href="profileUrl">
+                            <i class="ri-user-line"></i>
+                            <span>Meu perfil</span>
+                            <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="dash-tip">
+                    <p class="dash-tip__label">Dica</p>
+                    <p>Consultas pendentes ficam paradas até você confirmar ou recusar — dê uma olhada nelas todo dia.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                homeUrl: '@homeUrl',
+                loginUrl: '@loginUrl',
+                pendingUrl: '@pendingUrl',
+                profileUrl: '@profileUrl',
+                appointmentsApiEndpoint: '@appointmentsApiEndpoint',
+                patientsApiEndpoint: '@patientsApiEndpoint',
+                meApiEndpoint: '@meApiEndpoint',
+                profilePictureUrl: '',
+                userName: '',
+                appointments: [],
+                patients: {},
+                isLoading: true,
+                isSubmitting: false,
+                finalizingId: null,
+                observationsText: '',
+                statusLabels: {
+                    PendingDoctorApproval: 'Aguardando aprovação',
+                    RescheduleRequested: 'Reagendamento solicitado',
+                    Confirmed: 'Confirmada',
+                    Cancelled: 'Cancelada',
+                    Completed: 'Concluída',
+                    NoShow: 'Não compareceu'
+                }
+            };
+        },
+        computed: {
+            firstName() {
+                return (this.userName || 'Doutora').split(' ')[0];
+            },
+            initials() {
+                const parts = (this.userName || 'D').trim().split(' ');
+                const first = parts[0]?.[0] || '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+                return (first + last).toUpperCase();
+            },
+            avatarStyle() {
+                return this.profilePictureUrl
+                    ? { backgroundImage: `url(${this.profilePictureUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                    : {};
+            },
+            pendingCount() {
+                return this.appointments.filter(a => ['PendingDoctorApproval', 'RescheduleRequested'].includes(a.status)).length;
+            },
+            upcomingConfirmed() {
+                const now = new Date();
+                return this.appointments
+                    .filter(a => a.status === 'Confirmed' && new Date(a.appointmentDate) >= now)
+                    .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
+            },
+            history() {
+                return this.appointments
+                    .filter(a => ['Completed', 'Cancelled', 'NoShow'].includes(a.status))
+                    .sort((a, b) => new Date(b.appointmentDate) - new Date(a.appointmentDate));
+            }
+        },
+        methods: {
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            authHeaders(token) {
+                return { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
+            },
+            patientName(appointment) {
+                const patient = this.patients[appointment.patientId];
+                return patient ? patient.name : 'Paciente';
+            },
+            statusLabel(status) {
+                return this.statusLabels[status] || status;
+            },
+            statusClass(status) {
+                return 'badge-status--' + status.toLowerCase();
+            },
+            dayNumber(value) {
+                return new Date(value).toLocaleDateString('pt-BR', { day: '2-digit' });
+            },
+            monthAbbrev(value) {
+                return new Date(value).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
+            },
+            weekdayTime(value) {
+                const date = new Date(value);
+                const weekday = date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+                const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                return weekday.charAt(0).toUpperCase() + weekday.slice(1) + ' · ' + time;
+            },
+            async loadProfile(token) {
+                try {
+                    const response = await axios.get(this.meApiEndpoint, this.authHeaders(token));
+                    this.profilePictureUrl = response.data.profilePictureUrl || '';
+                } catch (error) {
+                }
+            },
+            async loadPatients(token) {
+                const response = await axios.get(this.patientsApiEndpoint, this.authHeaders(token));
+                this.patients = Object.fromEntries(
+                    response.data.map(p => [p.id, p])
+                );
+            },
+            async loadAppointments(token) {
+                this.isLoading = true;
+                try {
+                    const response = await axios.get(this.appointmentsApiEndpoint, this.authHeaders(token));
+                    this.appointments = response.data;
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+            startFinalize(id) {
+                this.finalizingId = id;
+                this.observationsText = '';
+            },
+            cancelFinalize() {
+                this.finalizingId = null;
+                this.observationsText = '';
+            },
+            async completeAppointment(id) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(
+                        this.appointmentsApiEndpoint + '/' + id + '/complete',
+                        { observations: this.observationsText.trim() },
+                        this.authHeaders(auth.accessToken)
+                    );
+                    const appointment = this.appointments.find(a => a.id === id);
+                    if (appointment) appointment.status = 'Completed';
+                    this.finalizingId = null;
+                    this.observationsText = '';
+                    this.$toast.success('Consulta finalizada.');
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível finalizar a consulta.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
+
+            this.userName = auth.user?.name || auth.user?.userName || '';
+
+            this.loadProfile(auth.accessToken);
+            await this.loadAppointments(auth.accessToken);
+            await this.loadPatients(auth.accessToken);
+        }
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-doctor');
+</script>

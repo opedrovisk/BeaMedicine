@@ -1,0 +1,155 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Médicas";
+
+    var loginUrl = Url.Action("Index", "Login") ?? "/login";
+    var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var indexUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
+    var pendingUrl = Url.Action("Pending", "Recepcionist") ?? "/recepcionist/pending";
+    var profileUrl = Url.Action("Profile", "Recepcionist") ?? "/recepcionist/profile";
+    var doctorsApiEndpoint = "https://localhost:7001/api/recepcionist/doctors";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
+
+<div id="app-recepcionist-doctors" v-cloak>
+
+    <nav class="dash-nav">
+        <a class="dash-nav__logo" v-bind:href="homeUrl">
+            <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" />
+        </a>
+        <ul class="dash-nav__links">
+            <li><a v-bind:href="indexUrl"><i class="ri-home-5-line"></i> Início</a></li>
+            <li><a v-bind:href="pendingUrl"><i class="ri-time-line"></i> Pendentes</a></li>
+            <li><a href="#" class="active"><i class="ri-stethoscope-line"></i> Médicas</a></li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
+        </ul>
+        <div class="dash-nav__user">
+            <div class="dash-nav__avatar">
+                <span>{{ initials }}</span>
+            </div>
+            <button type="button" class="dash-nav__logout" v-on:click="logout">
+                <i class="ri-logout-box-r-line"></i> Sair
+            </button>
+        </div>
+    </nav>
+
+    <main class="dash-main">
+        <div class="dash-hero">
+            <div>
+                <p class="dash-greeting__name">Médicas</p>
+                <p class="dash-greeting__sub">Equipe médica cadastrada na clínica.</p>
+            </div>
+        </div>
+
+        <div v-if="isLoading" class="dash-empty">Carregando...</div>
+
+        <div v-else-if="doctors.length === 0" class="dash-empty-block">
+            <span class="dash-card__icon"><i class="ri-stethoscope-line"></i></span>
+            <p class="dash-empty-block__title">Nenhuma médica cadastrada</p>
+            <p class="dash-empty-block__sub">Quando uma médica se cadastrar, ela aparece aqui.</p>
+        </div>
+
+        <div v-else class="doctor-select-list">
+            <div class="doctor-select-card" style="cursor:default;" v-for="doctor in doctors" v-bind:key="doctor.id">
+                <span class="doctor-select-card__avatar" v-bind:style="avatarStyle(doctor)">
+                    <i v-if="!doctor.profilePictureUrl" class="ri-user-3-line"></i>
+                </span>
+                <span>
+                    <span class="doctor-select-card__name">{{ doctor.name }}</span>
+                    <span class="doctor-select-card__speciality">{{ specialityLabel(doctor.speciality) }}</span>
+                    <span class="doctor-select-card__speciality">{{ doctor.email }}<template v-if="doctor.phoneNumber"> · {{ doctor.phoneNumber }}</template></span>
+                </span>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                homeUrl: '@homeUrl',
+                loginUrl: '@loginUrl',
+                indexUrl: '@indexUrl',
+                pendingUrl: '@pendingUrl',
+                profileUrl: '@profileUrl',
+                doctorsApiEndpoint: '@doctorsApiEndpoint',
+                userName: '',
+                doctors: [],
+                isLoading: true,
+                specialtyLabels: {
+                    Gynecology: 'Ginecologia',
+                    Obstetrics: 'Obstetrícia',
+                    Mastology: 'Mastologia',
+                    FemaleEndocrinology: 'Endocrinologia feminina',
+                    FemaleNutrition: 'Nutrição feminina',
+                    FemalePsychology: 'Psicologia feminina',
+                    FemaleDermatology: 'Dermatologia feminina',
+                    PelvicPhysiotherapy: 'Fisioterapia pélvica'
+                }
+            };
+        },
+        computed: {
+            initials() {
+                const parts = (this.userName || 'R').trim().split(' ');
+                const first = parts[0]?.[0] || '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+                return (first + last).toUpperCase();
+            }
+        },
+        methods: {
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            authHeaders(token) {
+                return { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
+            },
+            specialityLabel(key) {
+                return this.specialtyLabels[key] || key;
+            },
+            avatarStyle(doctor) {
+                return doctor.profilePictureUrl
+                    ? { backgroundImage: `url(${doctor.profilePictureUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                    : {};
+            },
+            async loadDoctors(token) {
+                this.isLoading = true;
+                try {
+                    const response = await axios.get(this.doctorsApiEndpoint, this.authHeaders(token));
+                    this.doctors = response.data;
+                } catch (error) {
+                    this.$toast.error('Não foi possível carregar as médicas.');
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
+
+            this.userName = auth.user?.name || auth.user?.userName || '';
+
+            await this.loadDoctors(auth.accessToken);
+        }
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-recepcionist-doctors');
+</script>

@@ -9,11 +9,13 @@
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
 <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
 
 <div id="app-register" class="auth-page d-flex justify-content-center align-items-center" v-cloak>
     <div class="auth-panel">
@@ -21,14 +23,6 @@
         <!-- Lado esquerdo: formulário de cadastro -->
         <div class="auth-form-side">
             <h2 class="auth-title">Criar conta</h2>
-
-            <div class="alert login-error" role="alert" v-if="serverError">
-                {{ serverError }}
-            </div>
-
-            <div class="alert register-success" role="alert" v-if="successMessage">
-                {{ successMessage }}
-            </div>
 
             <form v-on:submit.prevent="submitRegister" novalidate>
 
@@ -192,149 +186,144 @@
     const { createApp } = Vue;
 
     createApp({
-    data() {
-    return {
-    registerApiEndpoint: '@registerApiEndpoint',
-    loginUrl: '@loginUrl',
-    form: {
-    role: 'Patient',
-    name: '',
-    username: '',
-    email: '',
-    phoneNumber: '',
-    birthDate: '',
-    cep: '',
-    speciality: '',
-    password: '',
-    confirmPassword: ''
-    },
-    touched: {
-    name: false,
-    username: false,
-    email: false,
-    phoneNumber: false,
-    birthDate: false,
-    cep: false,
-    speciality: false,
-    password: false,
-    confirmPassword: false
-    },
-    isSubmitting: false,
-    serverError: '',
-    successMessage: ''
-    };
-    },
-    methods: {
-    maskPhone(value) {
-    const digits = value.replace(/\D/g, '').slice(0, 11);
+        data() {
+            return {
+                registerApiEndpoint: '@registerApiEndpoint',
+                loginUrl: '@loginUrl',
+                form: {
+                    role: 'Patient',
+                    name: '',
+                    username: '',
+                    email: '',
+                    phoneNumber: '',
+                    birthDate: '',
+                    cep: '',
+                    speciality: '',
+                    password: '',
+                    confirmPassword: ''
+                },
+                touched: {
+                    name: false,
+                    username: false,
+                    email: false,
+                    phoneNumber: false,
+                    birthDate: false,
+                    cep: false,
+                    speciality: false,
+                    password: false,
+                    confirmPassword: false
+                },
+                isSubmitting: false
+            };
+        },
+        methods: {
+            maskPhone(value) {
+                const digits = value.replace(/\D/g, '').slice(0, 11);
 
-    if (digits.length <= 10) {
-    // fixo: (00) 0000-0000
-    return digits
-    .replace(/^(\d{2})(\d)/, '($1) $2')
-    .replace(/(\d{4})(\d)/, '$1-$2');
-    }
+                if (digits.length <= 10) {
+                    // fixo: (00) 0000-0000
+                    return digits
+                        .replace(/^(\d{2})(\d)/, '($1) $2')
+                        .replace(/(\d{4})(\d)/, '$1-$2');
+                }
 
-    // celular: (00) 00000-0000
-    return digits
-    .replace(/^(\d{2})(\d)/, '($1) $2')
-    .replace(/(\d{5})(\d)/, '$1-$2');
-    },
-    onPhoneInput(event) {
-    this.form.phoneNumber = this.maskPhone(event.target.value);
-    },
-    maskCep(value) {
-    const digits = value.replace(/\D/g, '').slice(0, 8);
-    return digits.replace(/^(\d{5})(\d)/, '$1-$2');
-    },
-    onCepInput(event) {
-    this.form.cep = this.maskCep(event.target.value);
-    },
-    validateForm() {
-    Object.keys(this.touched).forEach(field => this.touched[field] = true);
+                // celular: (00) 00000-0000
+                return digits
+                    .replace(/^(\d{2})(\d)/, '($1) $2')
+                    .replace(/(\d{5})(\d)/, '$1-$2');
+            },
+            onPhoneInput(event) {
+                this.form.phoneNumber = this.maskPhone(event.target.value);
+            },
+            maskCep(value) {
+                const digits = value.replace(/\D/g, '').slice(0, 8);
+                return digits.replace(/^(\d{5})(\d)/, '$1-$2');
+            },
+            onCepInput(event) {
+                this.form.cep = this.maskCep(event.target.value);
+            },
+            validateForm() {
+                Object.keys(this.touched).forEach(field => this.touched[field] = true);
 
-    const hasRequiredFields = this.form.name && this.form.username && this.form.email
-    && this.form.phoneNumber && this.form.birthDate && this.form.cep
-    && this.form.password;
+                const hasRequiredFields = this.form.name && this.form.username && this.form.email
+                    && this.form.phoneNumber && this.form.birthDate && this.form.cep
+                    && this.form.password;
 
-    const specialityOk = this.form.role !== 'Doctor' || Boolean(this.form.speciality);
-    const passwordsMatch = this.form.password === this.form.confirmPassword;
+                const specialityOk = this.form.role !== 'Doctor' || Boolean(this.form.speciality);
+                const passwordsMatch = this.form.password === this.form.confirmPassword;
 
-    return Boolean(hasRequiredFields && specialityOk && passwordsMatch);
-    },
-    getErrorMessage(error) {
-    const responseData = error?.response?.data;
+                return Boolean(hasRequiredFields && specialityOk && passwordsMatch);
+            },
+            getErrorMessage(error) {
+                const responseData = error?.response?.data;
 
-    if (Array.isArray(responseData?.errors) && responseData.errors.length > 0) {
-    return responseData.errors.join(' ');
-    }
+                if (Array.isArray(responseData?.errors) && responseData.errors.length > 0) {
+                    return responseData.errors.join(' ');
+                }
 
-    return responseData?.message || responseData?.title || 'Nao foi possivel concluir o cadastro.';
-    },
-    async submitRegister() {
-    this.serverError = '';
-    this.successMessage = '';
+                return responseData?.message || responseData?.title || 'Nao foi possivel concluir o cadastro.';
+            },
+            async submitRegister() {
+                if (!this.validateForm()) {
+                    this.$toast.error('Preencha os campos obrigatórios e confirme a senha corretamente.');
+                    return;
+                }
 
-    if (!this.validateForm()) {
-    this.serverError = 'Preencha os campos obrigatorios e confirme a senha corretamente.';
-    return;
-    }
+                this.isSubmitting = true;
 
-    this.isSubmitting = true;
+                try {
+                    const payload = {
+                        username: this.form.username,
+                        email: this.form.email,
+                        password: this.form.password,
+                        confirmPassword: this.form.confirmPassword,
+                        name: this.form.name,
+                        phoneNumber: this.form.phoneNumber,
+                        birthDate: this.form.birthDate,
+                        cep: this.form.cep,
+                        role: this.form.role
+                    };
 
-    try {
-    const payload = {
-    username: this.form.username,
-    email: this.form.email,
-    password: this.form.password,
-    confirmPassword: this.form.confirmPassword,
-    name: this.form.name,
-    phoneNumber: this.form.phoneNumber,
-    birthDate: this.form.birthDate,
-    cep: this.form.cep,
-    role: this.form.role
-    };
+                    if (this.form.role === 'Doctor') {
+                        payload.speciality = this.form.speciality;
+                    }
 
-    if (this.form.role === 'Doctor') {
-    payload.speciality = this.form.speciality;
-    }
+                    await axios.post(this.registerApiEndpoint, payload, {
+                        headers: {
+                            Accept: 'application/json'
+                        }
+                    });
 
-    await axios.post(this.registerApiEndpoint, payload, {
-    headers: {
-    Accept: 'application/json'
-    }
-    });
+                    this.$toast.success('Cadastro realizado com sucesso. Redirecionando para o login...');
 
-    this.successMessage = 'Cadastro realizado com sucesso. Redirecionando para o login...';
-
-    setTimeout(() => {
-    window.location.href = this.loginUrl;
-    }, 1400);
-    } catch (error) {
-    this.serverError = this.getErrorMessage(error);
-    } finally {
-    this.isSubmitting = false;
-    }
-    }
-    },
-    mounted() {
-    this.birthDatePicker = flatpickr(this.$refs.birthDateInput, {
-    locale: 'pt',
-    dateFormat: 'd/m/Y',
-    maxDate: 'today',
-    disableMobile: true,
-    monthSelectorType: 'static',
-    onChange: (selectedDates) => {
-    const date = selectedDates[0];
-    this.form.birthDate = date
-    ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-    : '';
-    this.touched.birthDate = true;
-    },
-    onClose: () => {
-    this.touched.birthDate = true;
-    }
-    });
-    }
-    }).mount('#app-register');
+                    setTimeout(() => {
+                        window.location.href = this.loginUrl;
+                    }, 1400);
+                } catch (error) {
+                    this.$toast.error(this.getErrorMessage(error));
+                } finally {
+                    this.isSubmitting = false;
+                }
+            }
+        },
+        mounted() {
+            this.birthDatePicker = flatpickr(this.$refs.birthDateInput, {
+                locale: 'pt',
+                dateFormat: 'd/m/Y',
+                maxDate: 'today',
+                disableMobile: true,
+                monthSelectorType: 'static',
+                onChange: (selectedDates) => {
+                    const date = selectedDates[0];
+                    this.form.birthDate = date
+                        ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+                        : '';
+                    this.touched.birthDate = true;
+                },
+                onClose: () => {
+                    this.touched.birthDate = true;
+                }
+            });
+        }
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-register');
 </script>

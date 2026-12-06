@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using BeaMedicine.Domain.Enums;
 
 namespace BeaMedicine.Domain.Entities
 {
@@ -20,6 +21,10 @@ namespace BeaMedicine.Domain.Entities
 
         public AppointmentStatus Status { get; private set; }
 
+        public string? Observations { get; private set; }
+
+        public string? CancellationReason { get; private set; }
+
         protected Appointment() { }
 
         public Appointment(
@@ -33,7 +38,7 @@ namespace BeaMedicine.Domain.Entities
             DoctorId = doctorId;
             AppointmentDate = appointmentDate;
             Description = description;
-            Status = AppointmentStatus.Requested;
+            Status = AppointmentStatus.PendingDoctorApproval;
         }
 
         public void Confirm()
@@ -41,14 +46,16 @@ namespace BeaMedicine.Domain.Entities
             Status = AppointmentStatus.Confirmed;
         }
 
-        public void Cancel()
+        public void Cancel(string? reason = null)
         {
             Status = AppointmentStatus.Cancelled;
+            CancellationReason = reason;
         }
 
-        public void Complete()
+        public void Complete(string? observations = null)
         {
             Status = AppointmentStatus.Completed;
+            Observations = observations;
         }
 
         public void MarkNoShow()
@@ -56,15 +63,10 @@ namespace BeaMedicine.Domain.Entities
             Status = AppointmentStatus.NoShow;
         }
 
-
-        public enum AppointmentStatus
+        public void RequestReschedule(DateTime newDate)
         {
-            Requested = 1,
-            Scheduled = 2,
-            Confirmed = 3,
-            Cancelled = 4,
-            Completed = 5,
-            NoShow = 6
+            AppointmentDate = newDate;
+            Status = AppointmentStatus.RescheduleRequested;
         }
 
     }

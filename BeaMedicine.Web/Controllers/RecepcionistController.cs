@@ -1,6 +1,31 @@
-﻿namespace BeaMedicine.Web.Controllers
+﻿using Microsoft.AspNetCore.Mvc;
+
+namespace BeaMedicine.Web.Controllers
 {
-    public class RecepcionistController
+    public class RecepcionistController : Controller
     {
+        [HttpGet]
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult Pending()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult Doctors()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult Profile()
+        {
+            return View();
+        }
     }
 }

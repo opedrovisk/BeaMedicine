@@ -21,6 +21,10 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
 
             builder.Property(a => a.Status).IsRequired().HasConversion<string>();
 
+            builder.Property(a => a.Observations).HasMaxLength(1000);
+
+            builder.Property(a => a.CancellationReason).HasMaxLength(500);
+
             builder.Property(a => a.DoctorId).IsRequired();
 
             builder.Property(a => a.PatientId).IsRequired();
@@ -28,10 +32,6 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
             builder.HasOne<Doctor>().WithMany().HasForeignKey(a => a.DoctorId).OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne<Patient>().WithMany().HasForeignKey(a => a.PatientId).OnDelete(DeleteBehavior.Restrict);
-
-            builder.Property(a => a.DoctorId).IsRequired();
-
-            builder.Property(a => a.PatientId).IsRequired();
 
         }
     }

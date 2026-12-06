@@ -1,0 +1,228 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Consultas pendentes";
+
+    var loginUrl = Url.Action("Index", "Login") ?? "/login";
+    var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var indexUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
+    var doctorsUrl = Url.Action("Doctors", "Recepcionist") ?? "/recepcionist/doctors";
+    var profileUrl = Url.Action("Profile", "Recepcionist") ?? "/recepcionist/profile";
+    var pendingApiEndpoint = "https://localhost:7001/api/recepcionist/appointments/pending";
+    var patientsApiEndpoint = "https://localhost:7001/api/recepcionist/patients";
+    var doctorsApiEndpoint = "https://localhost:7001/api/recepcionist/doctors";
+    var actionApiEndpoint = "https://localhost:7001/api/recepcionist/appointments";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
+
+<div id="app-recepcionist-pending" v-cloak>
+
+    <nav class="dash-nav">
+        <a class="dash-nav__logo" v-bind:href="homeUrl">
+            <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" />
+        </a>
+        <ul class="dash-nav__links">
+            <li><a v-bind:href="indexUrl"><i class="ri-home-5-line"></i> Início</a></li>
+            <li>
+                <a href="#" class="active">
+                    <i class="ri-time-line"></i> Pendentes
+                    <span v-if="pending.length > 0" class="dash-nav__badge">{{ pending.length }}</span>
+                </a>
+            </li>
+            <li><a v-bind:href="doctorsUrl"><i class="ri-stethoscope-line"></i> Médicas</a></li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
+        </ul>
+        <div class="dash-nav__user">
+            <div class="dash-nav__avatar">
+                <span>{{ initials }}</span>
+            </div>
+            <button type="button" class="dash-nav__logout" v-on:click="logout">
+                <i class="ri-logout-box-r-line"></i> Sair
+            </button>
+        </div>
+    </nav>
+
+    <main class="dash-main">
+        <div class="dash-hero">
+            <div>
+                <p class="dash-greeting__name">Consultas pendentes</p>
+                <p class="dash-greeting__sub">Solicitações aguardando aprovação em toda a clínica.</p>
+            </div>
+        </div>
+
+        <div v-if="isLoading" class="dash-empty">Carregando...</div>
+
+        <div v-else-if="pending.length === 0" class="dash-empty-block">
+            <span class="dash-card__icon"><i class="ri-checkbox-circle-line"></i></span>
+            <p class="dash-empty-block__title">Nenhuma consulta pendente</p>
+            <p class="dash-empty-block__sub">Assim que uma paciente solicitar uma consulta, ela aparece aqui.</p>
+        </div>
+
+        <div v-else class="dash-pending-item" v-for="appointment in pending" v-bind:key="appointment.id">
+            <div>
+                <p class="dash-ticket__title">{{ patientName(appointment) }} · {{ doctorName(appointment) }}</p>
+                <span v-if="appointment.status === 'RescheduleRequested'" class="badge-status badge-status--reschedulerequested">Reagendamento solicitado</span>
+                <p class="dash-ticket__meta">{{ weekdayDate(appointment.appointmentDate) }}</p>
+                <p v-if="appointment.description" class="dash-ticket__meta" style="margin-top:2px;">{{ appointment.description }}</p>
+            </div>
+
+            <div class="dash-pending-item__actions" v-if="rejectingId !== appointment.id">
+                <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="confirmAppointment(appointment.id)" v-bind:disabled="isSubmitting">
+                    <i class="ri-check-line"></i> Confirmar
+                </button>
+                <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startReject(appointment.id)" v-bind:disabled="isSubmitting">
+                    <i class="ri-close-line"></i> Recusar
+                </button>
+            </div>
+
+            <div class="dash-inline-form" v-if="rejectingId === appointment.id">
+                <textarea v-model="rejectReason" placeholder="Explique brevemente o motivo da recusa para a paciente..."></textarea>
+                <div class="dash-inline-form__actions">
+                    <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="rejectAppointment(appointment.id)" v-bind:disabled="isSubmitting || !rejectReason.trim()">
+                        Confirmar recusa
+                    </button>
+                    <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="cancelReject" v-bind:disabled="isSubmitting">
+                        Voltar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                homeUrl: '@homeUrl',
+                loginUrl: '@loginUrl',
+                indexUrl: '@indexUrl',
+                doctorsUrl: '@doctorsUrl',
+                profileUrl: '@profileUrl',
+                pendingApiEndpoint: '@pendingApiEndpoint',
+                patientsApiEndpoint: '@patientsApiEndpoint',
+                doctorsApiEndpoint: '@doctorsApiEndpoint',
+                actionApiEndpoint: '@actionApiEndpoint',
+                userName: '',
+                pending: [],
+                patients: {},
+                doctors: {},
+                isLoading: true,
+                isSubmitting: false,
+                rejectingId: null,
+                rejectReason: ''
+            };
+        },
+        computed: {
+            initials() {
+                const parts = (this.userName || 'R').trim().split(' ');
+                const first = parts[0]?.[0] || '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+                return (first + last).toUpperCase();
+            }
+        },
+        methods: {
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            authHeaders(token) {
+                return { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
+            },
+            patientName(appointment) {
+                const patient = this.patients[appointment.patientId];
+                return patient ? patient.name : 'Paciente';
+            },
+            doctorName(appointment) {
+                const doctor = this.doctors[appointment.doctorId];
+                return doctor ? doctor.name : 'Médica';
+            },
+            weekdayDate(value) {
+                const date = new Date(value);
+                return date.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })
+                    + ' · ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            },
+            startReject(id) {
+                this.rejectingId = id;
+                this.rejectReason = '';
+            },
+            cancelReject() {
+                this.rejectingId = null;
+                this.rejectReason = '';
+            },
+            async loadData(token) {
+                this.isLoading = true;
+                try {
+                    const [pending, patients, doctors] = await Promise.all([
+                        axios.get(this.pendingApiEndpoint, this.authHeaders(token)),
+                        axios.get(this.patientsApiEndpoint, this.authHeaders(token)),
+                        axios.get(this.doctorsApiEndpoint, this.authHeaders(token))
+                    ]);
+                    this.pending = pending.data;
+                    this.patients = Object.fromEntries(patients.data.map(p => [p.id, p]));
+                    this.doctors = Object.fromEntries(doctors.data.map(d => [d.id, d]));
+                } catch (error) {
+                    this.$toast.error('Não foi possível carregar as consultas pendentes.');
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+            async confirmAppointment(id) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(this.actionApiEndpoint + '/' + id + '/confirm', {}, this.authHeaders(auth.accessToken));
+                    this.pending = this.pending.filter(a => a.id !== id);
+                    this.$toast.success('Consulta confirmada.');
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível confirmar a consulta.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            async rejectAppointment(id) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(
+                        this.actionApiEndpoint + '/' + id + '/cancel',
+                        { reason: this.rejectReason.trim() },
+                        this.authHeaders(auth.accessToken)
+                    );
+                    this.pending = this.pending.filter(a => a.id !== id);
+                    this.$toast.success('Consulta recusada.');
+                    this.cancelReject();
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível recusar a consulta.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
+
+            this.userName = auth.user?.name || auth.user?.userName || '';
+
+            await this.loadData(auth.accessToken);
+        }
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-recepcionist-pending');
+</script>

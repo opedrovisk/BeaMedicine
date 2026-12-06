@@ -44,7 +44,7 @@ namespace BeaMedicine.Application.Services
             await  _repository.UpdateAsync(appointment);
         }
 
-        public async Task CancelAppointmentAsync(Guid appointmentId)
+        public async Task CancelAppointmentAsync(Guid appointmentId, string? reason = null)
         {
             var appointment = await _repository.GetByIdAsync(appointmentId);
 
@@ -53,12 +53,26 @@ namespace BeaMedicine.Application.Services
                 throw new AppointmentNotFoundException(appointmentId);
             }
 
-            appointment.Cancel();
+            appointment.Cancel(reason);
 
             await _repository.UpdateAsync(appointment);
         }
 
-        public async Task CompleteAppointmentAsync(Guid appointmentId) 
+        public async Task RescheduleAppointmentAsync(Guid appointmentId, DateTime newDate)
+        {
+            var appointment = await _repository.GetByIdAsync(appointmentId);
+
+            if (appointment == null)
+            {
+                throw new AppointmentNotFoundException(appointmentId);
+            }
+
+            appointment.RequestReschedule(newDate);
+
+            await _repository.UpdateAsync(appointment);
+        }
+
+        public async Task CompleteAppointmentAsync(Guid appointmentId, string? observations = null) 
         { 
             var appointment = await _repository.GetByIdAsync(appointmentId);
 
@@ -67,7 +81,7 @@ namespace BeaMedicine.Application.Services
                 throw new AppointmentNotFoundException(appointmentId);
             }
 
-            appointment.Complete();
+            appointment.Complete(observations);
 
             await _repository.UpdateAsync(appointment);
         }
@@ -83,7 +97,8 @@ namespace BeaMedicine.Application.Services
                 DoctorId = a.DoctorId,
                 AppointmentDate = a.AppointmentDate,
                 Description = a.Description,
-                Status = a.Status.ToString()
+                Status = a.Status.ToString(),
+                CancellationReason = a.CancellationReason
             });
         }
 
@@ -97,7 +112,8 @@ namespace BeaMedicine.Application.Services
                 DoctorId = a.DoctorId,
                 AppointmentDate = a.AppointmentDate,
                 Description = a.Description,
-                Status = a.Status.ToString()
+                Status = a.Status.ToString(),
+                CancellationReason = a.CancellationReason
             });
         }
     }

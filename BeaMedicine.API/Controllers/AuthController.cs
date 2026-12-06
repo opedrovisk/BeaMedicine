@@ -1,8 +1,10 @@
+using BeaMedicine.Application.Interfaces;
 using BeaMedicine.Domain.Entities;
 using BeaMedicine.Infrastructure.Data;
 using BeaMedicine.API.Models.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -20,17 +22,25 @@ public class AuthController : ControllerBase
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly IConfiguration _configuration;
     private readonly AppDbContext _context;
+    private readonly IEmailService _emailService;
+    private readonly ILogger<AuthController> _logger;
+
+    private const string InvalidResetLinkMessage = "Link inválido ou expirado. Solicite um novo.";
 
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
         IConfiguration configuration,
-        AppDbContext context)
+        AppDbContext context,
+        IEmailService emailService,
+        ILogger<AuthController> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _configuration = configuration;
         _context = context;
+        _emailService = emailService;
+        _logger = logger;
     }
 
     [HttpPost("register")]
@@ -107,6 +117,78 @@ public class AuthController : ControllerBase
         await _context.SaveChangesAsync();
 
         return Ok(new { message = "Cadastro realizado com sucesso." });
+    }
+
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+
+        if (user is not null)
+        {
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+            var baseUrl = (_configuration["Web:BaseUrl"] ?? "https://localhost:7200").TrimEnd('/');
+            var link = $"{baseUrl}/Login/ResetPassword?email={Uri.EscapeDataString(user.Email!)}&token={encodedToken}";
+
+            try
+            {
+                await _emailService.SendAsync(user.Email!, "Redefinição de senha - BeaMedicine", BuildResetEmail(link));
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Falha ao enviar e-mail de redefinicao de senha.");
+            }
+        }
+
+        return Ok(new { message = "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha." });
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+        if (user is null)
+            return BadRequest(new { message = InvalidResetLinkMessage });
+
+        string token;
+        try
+        {
+            token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(request.Token));
+        }
+        catch (FormatException)
+        {
+            return BadRequest(new { message = InvalidResetLinkMessage });
+        }
+
+        var result = await _userManager.ResetPasswordAsync(user, token, request.NewPassword);
+        if (result.Succeeded)
+            return Ok(new { message = "Senha redefinida com sucesso." });
+
+        if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)))
+            return BadRequest(new { message = InvalidResetLinkMessage });
+
+        return BadRequest(new
+        {
+            message = "Não foi possível redefinir a senha.",
+            errors = result.Errors.Select(e => e.Description)
+        });
+    }
+
+    private static string BuildResetEmail(string link)
+    {
+        var safeLink = System.Net.WebUtility.HtmlEncode(link);
+
+        return $"""
+            <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;color:#1d293d;">
+                <h2 style="color:#b5667e;">BeaMedicine</h2>
+                <p>Recebemos um pedido para redefinir a senha da sua conta.</p>
+                <p>
+                    <a href="{safeLink}" style="display:inline-block;background:#b5667e;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;">Redefinir senha</a>
+                </p>
+                <p style="font-size:13px;color:#62748e;">O link expira em 1 hora. Se você não fez esse pedido, ignore este e-mail.</p>
+            </div>
+            """;
     }
 
     [HttpPost("login")]

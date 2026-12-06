@@ -4,7 +4,7 @@
 
     var loginApiEndpoint = "https://localhost:7001/api/auth/login";
     var registerUrl = Url.Action("Register", "Login") ?? "/login/register";
-    var forgotPasswordUrl = Url.Content("~/account/forgot-password");
+    var forgotPasswordUrl = Url.Action("ForgotPassword", "Login") ?? "/login/forgotpassword";
 
     var patientDashboardUrl = Url.Action("Index", "Patient") ?? "/patient";
     var doctorDashboardUrl = Url.Action("Index", "Doctor") ?? "/doctor";
@@ -14,9 +14,11 @@
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
 <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
 
 <div id="app-login" class="auth-page d-flex justify-content-center align-items-center" v-cloak>
     <div class="auth-panel">
@@ -32,10 +34,6 @@
         <!-- Lado direito: formulário -->
         <div class="auth-form-side">
             <h2 class="auth-title">Olá! Acesse sua conta.</h2>
-
-            <div class="alert login-error" role="alert" v-if="serverError">
-                {{ serverError }}
-            </div>
 
             <form v-on:submit.prevent="submitLogin" novalidate>
                 <div class="form-group">
@@ -89,31 +87,30 @@
     const { createApp } = Vue;
 
     createApp({
-    data() {
-    return {
-    loginApiEndpoint: '@loginApiEndpoint',
-    registerUrl: '@registerUrl',
-    forgotPasswordUrl: '@forgotPasswordUrl',
-    patientDashboardUrl: '@patientDashboardUrl',
-    doctorDashboardUrl: '@doctorDashboardUrl',
-    recepcionistDashboardUrl: '@recepcionistDashboardUrl',
-    login: {
-    username: '',
-    password: '',
-    rememberMe: true
-    },
-    touched: {
-    username: false,
-    password: false
-    },
-    isSubmitting: false,
-    serverError: ''
-    };
-    },
+        data() {
+            return {
+                loginApiEndpoint: '@loginApiEndpoint',
+                registerUrl: '@registerUrl',
+                forgotPasswordUrl: '@forgotPasswordUrl',
+                patientDashboardUrl: '@patientDashboardUrl',
+                doctorDashboardUrl: '@doctorDashboardUrl',
+                recepcionistDashboardUrl: '@recepcionistDashboardUrl',
+                login: {
+                    username: '',
+                    password: '',
+                    rememberMe: true
+                },
+                touched: {
+                    username: false,
+                    password: false
+                },
+                isSubmitting: false
+            };
+        },
         mounted() {
             this.redirectIfAuthenticated();
         },
-    methods: {
+        methods: {
             redirectIfAuthenticated() {
                 const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
                 if (!raw) return;
@@ -143,76 +140,74 @@
                     window.location.href = this.patientDashboardUrl;
                 }
             },
-    validateForm() {
-    this.touched.username = true;
-    this.touched.password = true;
-    return Boolean(this.login.username && this.login.password);
-    },
-    getErrorMessage(error) {
-    const responseData = error?.response?.data;
-    const message = responseData?.message || responseData?.title;
-    return message || 'Nao foi possivel autenticar. Verifique suas credenciais.';
-    },
-    async submitLogin() {
-    this.serverError = '';
+            validateForm() {
+                this.touched.username = true;
+                this.touched.password = true;
+                return Boolean(this.login.username && this.login.password);
+            },
+            getErrorMessage(error) {
+                const responseData = error?.response?.data;
+                const message = responseData?.message || responseData?.title;
+                return message || 'Nao foi possivel autenticar. Verifique suas credenciais.';
+            },
+            async submitLogin() {
+                if (!this.validateForm()) {
+                    this.$toast.error('Preencha usuário e senha para continuar.');
+                    return;
+                }
 
-    if (!this.validateForm()) {
-    this.serverError = 'Preencha username e senha para continuar.';
-    return;
-    }
+                this.isSubmitting = true;
 
-    this.isSubmitting = true;
+                try {
+                    const response = await axios.post(this.loginApiEndpoint, {
+                        username: this.login.username,
+                        password: this.login.password,
+                        rememberMe: this.login.rememberMe
+                    }, {
+                        headers: {
+                            Accept: 'application/json'
+                        }
+                    });
 
-    try {
-    const response = await axios.post(this.loginApiEndpoint, {
-    username: this.login.username,
-    password: this.login.password,
-    rememberMe: this.login.rememberMe
-    }, {
-    headers: {
-    Accept: 'application/json'
-    }
-    });
+                    const authResponse = response?.data || {};
+                    const accessToken = authResponse.accessToken || authResponse.token;
 
-    const authResponse = response?.data || {};
-    const accessToken = authResponse.accessToken || authResponse.token;
+                    if (!accessToken) {
+                        this.$toast.error('A API respondeu sem access token.');
+                        return;
+                    }
 
-    if (!accessToken) {
-    this.serverError = 'A API respondeu sem access token.';
-    return;
-    }
+                    const authData = {
+                        accessToken: accessToken,
+                        refreshToken: authResponse.refreshToken || null,
+                        expiresAt: authResponse.expiresAt || null,
+                        user: authResponse.user || null,
+                        role: authResponse.user?.role || null,
+                        rememberMe: this.login.rememberMe
+                    };
 
-    const authData = {
-    accessToken: accessToken,
-    refreshToken: authResponse.refreshToken || null,
-    expiresAt: authResponse.expiresAt || null,
-    user: authResponse.user || null,
-    role: authResponse.user?.role || null,
-    rememberMe: this.login.rememberMe
-    };
+                    const primaryStorage = this.login.rememberMe ? localStorage : sessionStorage;
+                    const secondaryStorage = this.login.rememberMe ? sessionStorage : localStorage;
 
-    const primaryStorage = this.login.rememberMe ? localStorage : sessionStorage;
-    const secondaryStorage = this.login.rememberMe ? sessionStorage : localStorage;
+                    secondaryStorage.removeItem('beaMedicine.auth');
+                    primaryStorage.setItem('beaMedicine.auth', JSON.stringify(authData));
 
-    secondaryStorage.removeItem('beaMedicine.auth');
-    primaryStorage.setItem('beaMedicine.auth', JSON.stringify(authData));
+                    // Redireciona baseado na role
+                    const role = authResponse.user?.role;
+                    if (role === 'Doctor') {
+                        window.location.href = this.doctorDashboardUrl;
+                    } else if (role === 'Recepcionist') {
+                        window.location.href = this.recepcionistDashboardUrl;
+                    } else {
+                        window.location.href = this.patientDashboardUrl;
+                    }
 
-    // Redireciona baseado na role
-    const role = authResponse.user?.role;
-    if (role === 'Doctor') {
-    window.location.href = this.doctorDashboardUrl;
-    } else if (role === 'Recepcionist') {
-    window.location.href = this.recepcionistDashboardUrl;
-    } else {
-    window.location.href = this.patientDashboardUrl;
-    }
-
-    } catch (error) {
-    this.serverError = this.getErrorMessage(error);
-    } finally {
-    this.isSubmitting = false;
-    }
-    }
-    }
-    }).mount('#app-login');
+                } catch (error) {
+                    this.$toast.error(this.getErrorMessage(error));
+                } finally {
+                    this.isSubmitting = false;
+                }
+            }
+        }
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-login');
 </script>

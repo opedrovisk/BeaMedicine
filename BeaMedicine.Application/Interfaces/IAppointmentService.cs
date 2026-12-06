@@ -9,9 +9,11 @@ namespace BeaMedicine.Application.Interfaces
 
         Task ConfirmAppointmentAsync(Guid appointmentId);
 
-        Task CancelAppointmentAsync(Guid appointmentId);
+        Task CancelAppointmentAsync(Guid appointmentId, string? reason = null);
 
-        Task CompleteAppointmentAsync(Guid appointmentId);
+        Task RescheduleAppointmentAsync(Guid appointmentId, DateTime newDate);
+
+        Task CompleteAppointmentAsync(Guid appointmentId, string? observations = null);
 
         Task<IEnumerable<AppointmentDto>> GetByDoctorAsync(Guid doctorId);
 

@@ -1,3 +1,4 @@
+using BeaMedicine.API.Services;
 using BeaMedicine.API.Validators;
 using BeaMedicine.Application.Interfaces;
 using BeaMedicine.Application.Services;
@@ -35,6 +36,9 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
+
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    options.TokenLifespan = TimeSpan.FromHours(1));
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwtSection["Key"];
@@ -81,6 +85,11 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Email:Host"]))
+    builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+else
+    builder.Services.AddScoped<IEmailService, LogEmailService>();
 builder.Services.AddAutoMapper(typeof(BeaMedicine.Application.Mappings.AppointmentProfile));
 
 builder.Services.AddFluentValidationAutoValidation();

@@ -1,0 +1,339 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Meu Perfil";
+
+    var loginUrl = Url.Action("Index", "Login") ?? "/login";
+    var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var indexUrl = Url.Action("Index", "Doctor") ?? "/doctor";
+    var pendingUrl = Url.Action("Pending", "Doctor") ?? "/doctor/pending";
+    var meApiEndpoint = "https://localhost:7001/api/doctor/me";
+    var photoApiEndpoint = "https://localhost:7001/api/doctor/me/photo";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
+
+<div id="app-doctor-profile" v-cloak>
+
+    <nav class="dash-nav">
+        <a class="dash-nav__logo" v-bind:href="homeUrl">
+            <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" />
+        </a>
+        <ul class="dash-nav__links">
+            <li><a v-bind:href="indexUrl"><i class="ri-home-5-line"></i> Início</a></li>
+            <li><a v-bind:href="pendingUrl"><i class="ri-time-line"></i> Pendentes</a></li>
+            <li><a href="#" class="active"><i class="ri-user-line"></i> Perfil</a></li>
+        </ul>
+        <div class="dash-nav__user">
+            <div class="dash-nav__avatar" v-bind:style="avatarStyle">
+                <span v-if="!form.profilePictureUrl">{{ initials }}</span>
+            </div>
+            <button type="button" class="dash-nav__logout" v-on:click="logout">
+                <i class="ri-logout-box-r-line"></i> Sair
+            </button>
+        </div>
+    </nav>
+
+    <main class="dash-main">
+        <a class="profile-back" v-bind:href="indexUrl">
+            <i class="ri-arrow-left-line"></i> Voltar ao painel
+        </a>
+
+        <div class="dash-hero">
+            <div>
+                <p class="dash-greeting__name">Meu perfil</p>
+                <p class="dash-greeting__sub">Mantenha seus dados sempre atualizados.</p>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <p v-if="isLoading" class="dash-empty">Carregando perfil...</p>
+
+            <div v-else>
+                <div class="profile-header">
+                    <div class="profile-avatar-wrap">
+                        <div class="profile-avatar" v-bind:style="avatarStyle">
+                            <span v-if="!form.profilePictureUrl">{{ initials }}</span>
+                        </div>
+                        <label class="profile-avatar-edit" for="photoInput" title="Alterar foto">
+                            <i class="ri-camera-line"></i>
+                        </label>
+                        <input id="photoInput" type="file" accept="image/png, image/jpeg, image/webp"
+                               style="display:none" v-on:change="onPhotoSelected" />
+                    </div>
+
+                    <div class="profile-photo-actions">
+                        <p class="profile-photo-hint">JPG, PNG ou WEBP · até 3&nbsp;MB · opcional</p>
+                        <button v-if="form.profilePictureUrl" type="button" class="profile-photo-remove" v-on:click="removePhoto">
+                            Remover foto
+                        </button>
+                        <p v-if="isUploadingPhoto" class="profile-photo-hint">Enviando foto...</p>
+                    </div>
+                </div>
+
+                <p class="dash-card__label" style="margin-top:8px;">Especialidade</p>
+                <div class="dash-specialties" style="margin-bottom:20px;">
+                    <span class="chip" style="cursor:default;">{{ specialityLabel }}</span>
+                </div>
+                <p class="profile-photo-hint" style="margin-top:-14px;margin-bottom:20px;">
+                    A especialidade é definida no seu cadastro e não pode ser alterada por aqui.
+                </p>
+
+                <p class="dash-card__label">Dados pessoais</p>
+
+                <form class="profile-form" v-on:submit.prevent="submitProfile" novalidate>
+                    <div class="form-group">
+                        <div class="input-wrap">
+                            <i class="far fa-id-card input-icon"></i>
+                            <input type="text" v-model.trim="form.name" class="form-control login-input" placeholder="Nome completo" required />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-wrap">
+                            <i class="far fa-envelope input-icon"></i>
+                            <input type="email" v-model="form.email" class="form-control login-input" disabled />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <div class="input-wrap">
+                                <i class="fas fa-phone-alt input-icon"></i>
+                                <input type="tel" v-model="form.phoneNumber" class="form-control login-input" v-on:input="onPhoneInput" placeholder="Telefone" maxlength="15" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-wrap">
+                                <i class="far fa-calendar-alt input-icon"></i>
+                                <input type="text" ref="birthDateInput" class="form-control login-input"
+                                       placeholder="Dt. nasc." autocomplete="off" readonly required />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-wrap">
+                            <i class="fas fa-map-marker-alt input-icon"></i>
+                            <input type="text" v-model="form.cep" class="form-control login-input" v-on:input="onCepInput" placeholder="CEP" maxlength="9" required />
+                        </div>
+                    </div>
+
+                    <div class="profile-actions">
+                        <button type="submit" class="btn-auth" style="max-width:220px;" :disabled="isSaving">
+                            {{ isSaving ? 'SALVANDO...' : 'SALVAR ALTERAÇÕES' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                loginUrl: '@loginUrl',
+                homeUrl: '@homeUrl',
+                indexUrl: '@indexUrl',
+                pendingUrl: '@pendingUrl',
+                meApiEndpoint: '@meApiEndpoint',
+                photoApiEndpoint: '@photoApiEndpoint',
+                token: null,
+                isLoading: true,
+                isSaving: false,
+                isUploadingPhoto: false,
+                specialityKey: '',
+                specialtyLabels: {
+                    Gynecology: 'Ginecologia',
+                    Obstetrics: 'Obstetrícia',
+                    Mastology: 'Mastologia',
+                    FemaleEndocrinology: 'Endocrinologia feminina',
+                    FemaleNutrition: 'Nutrição feminina',
+                    FemalePsychology: 'Psicologia feminina',
+                    FemaleDermatology: 'Dermatologia feminina',
+                    PelvicPhysiotherapy: 'Fisioterapia pélvica'
+                },
+                form: {
+                    name: '',
+                    email: '',
+                    phoneNumber: '',
+                    birthDate: '',
+                    cep: '',
+                    profilePictureUrl: ''
+                }
+            };
+        },
+        computed: {
+            initials() {
+                const parts = (this.form.name || 'D').trim().split(' ');
+                const first = parts[0]?.[0] || '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+                return (first + last).toUpperCase();
+            },
+            avatarStyle() {
+                return this.form.profilePictureUrl
+                    ? { backgroundImage: `url(${this.form.profilePictureUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                    : {};
+            },
+            specialityLabel() {
+                return this.specialtyLabels[this.specialityKey] || this.specialityKey;
+            }
+        },
+        methods: {
+            maskPhone(value) {
+                const digits = value.replace(/\D/g, '').slice(0, 11);
+
+                if (digits.length <= 10) {
+                    return digits
+                        .replace(/^(\d{2})(\d)/, '($1) $2')
+                        .replace(/(\d{4})(\d)/, '$1-$2');
+                }
+
+                return digits
+                    .replace(/^(\d{2})(\d)/, '($1) $2')
+                    .replace(/(\d{5})(\d)/, '$1-$2');
+            },
+            onPhoneInput(event) {
+                this.form.phoneNumber = this.maskPhone(event.target.value);
+            },
+            maskCep(value) {
+                const digits = value.replace(/\D/g, '').slice(0, 8);
+                return digits.replace(/^(\d{5})(\d)/, '$1-$2');
+            },
+            onCepInput(event) {
+                this.form.cep = this.maskCep(event.target.value);
+            },
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            authHeaders() {
+                return { headers: { Authorization: 'Bearer ' + this.token, Accept: 'application/json' } };
+            },
+            toDateInputValue(value) {
+                if (!value) return '';
+                return new Date(value).toISOString().split('T')[0];
+            },
+            async loadProfile() {
+                this.isLoading = true;
+                try {
+                    const response = await axios.get(this.meApiEndpoint, this.authHeaders());
+                    const data = response.data;
+                    this.form.name = data.name || '';
+                    this.form.email = data.email || '';
+                    this.form.phoneNumber = data.phoneNumber || '';
+                    this.form.birthDate = this.toDateInputValue(data.birthDate);
+                    this.form.cep = data.cep || '';
+                    this.form.profilePictureUrl = data.profilePictureUrl || '';
+                    this.specialityKey = data.speciality || '';
+                } catch (error) {
+                    this.$toast.error('Não foi possível carregar seu perfil.');
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+            async submitProfile() {
+                if (!this.form.name || !this.form.phoneNumber || !this.form.cep || !this.form.birthDate) {
+                    this.$toast.error('Preencha nome, telefone, data de nascimento e CEP.');
+                    return;
+                }
+
+                this.isSaving = true;
+                try {
+                    await axios.put(this.meApiEndpoint, {
+                        name: this.form.name,
+                        phoneNumber: this.form.phoneNumber,
+                        cep: this.form.cep,
+                        birthDate: this.form.birthDate
+                    }, this.authHeaders());
+
+                    this.$toast.success('Dados atualizados com sucesso.');
+                } catch (error) {
+                    this.$toast.error(error?.response?.data?.message || 'Não foi possível salvar as alterações.');
+                } finally {
+                    this.isSaving = false;
+                }
+            },
+            async onPhotoSelected(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                this.isUploadingPhoto = true;
+
+                const formData = new FormData();
+                formData.append('file', file);
+
+                try {
+                    const response = await axios.post(this.photoApiEndpoint, formData, {
+                        headers: {
+                            Authorization: 'Bearer ' + this.token,
+                            'Content-Type': 'multipart/form-data'
+                        }
+                    });
+                    this.form.profilePictureUrl = response.data.profilePictureUrl;
+                } catch (error) {
+                    this.$toast.error(error?.response?.data?.message || 'Não foi possível enviar a foto.');
+                } finally {
+                    this.isUploadingPhoto = false;
+                    event.target.value = '';
+                }
+            },
+            async removePhoto() {
+                try {
+                    await axios.delete(this.photoApiEndpoint, this.authHeaders());
+                    this.form.profilePictureUrl = '';
+                } catch (error) {
+                    this.$toast.error('Não foi possível remover a foto.');
+                }
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
+
+            this.token = auth.accessToken;
+
+            this.birthDatePicker = flatpickr(this.$refs.birthDateInput, {
+                locale: 'pt',
+                dateFormat: 'd/m/Y',
+                maxDate: 'today',
+                disableMobile: true,
+                onChange: (selectedDates) => {
+                    const date = selectedDates[0];
+                    this.form.birthDate = date
+                        ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+                        : '';
+                }
+            });
+
+            await this.loadProfile();
+
+            if (this.form.birthDate) {
+                this.birthDatePicker.setDate(this.form.birthDate, false);
+            }
+        }
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-doctor-profile');
+</script>
