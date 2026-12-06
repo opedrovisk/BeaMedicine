@@ -9,6 +9,7 @@
     var pendingApiEndpoint = "https://localhost:7001/api/doctor/appointments/pending";
     var patientsApiEndpoint = "https://localhost:7001/api/doctor/patients";
     var confirmApiEndpoint = "https://localhost:7001/api/doctor/appointments";
+    var meApiEndpoint = "https://localhost:7001/api/doctor/me";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -37,8 +38,8 @@
             <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
         <div class="dash-nav__user">
-            <div class="dash-nav__avatar">
-                <span>{{ initials }}</span>
+            <div class="dash-nav__avatar" v-bind:style="avatarStyle">
+                <span v-if="!profilePictureUrl">{{ initials }}</span>
             </div>
             <button type="button" class="dash-nav__logout" v-on:click="logout">
                 <i class="ri-logout-box-r-line"></i> Sair
@@ -65,6 +66,7 @@
         <div v-else class="dash-pending-item" v-for="appointment in pending" v-bind:key="appointment.id">
             <div>
                 <p class="dash-ticket__title">{{ patientName(appointment) }}</p>
+                <span v-if="appointment.status === 'RescheduleRequested'" class="badge-status badge-status--reschedulerequested">Reagendamento solicitado</span>
                 <p class="dash-ticket__meta">{{ weekdayDate(appointment.appointmentDate) }}</p>
                 <p v-if="appointment.description" class="dash-ticket__meta" style="margin-top:2px;">{{ appointment.description }}</p>
             </div>
@@ -106,6 +108,8 @@
                 pendingApiEndpoint: '@pendingApiEndpoint',
                 patientsApiEndpoint: '@patientsApiEndpoint',
                 confirmApiEndpoint: '@confirmApiEndpoint',
+                meApiEndpoint: '@meApiEndpoint',
+                profilePictureUrl: '',
                 userName: '',
                 pending: [],
                 patients: {},
@@ -121,6 +125,11 @@
                 const first = parts[0]?.[0] || '';
                 const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
                 return (first + last).toUpperCase();
+            },
+            avatarStyle() {
+                return this.profilePictureUrl
+                    ? { backgroundImage: `url(${this.profilePictureUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                    : {};
             }
         },
         methods: {
@@ -147,6 +156,13 @@
             cancelReject() {
                 this.rejectingId = null;
                 this.rejectReason = '';
+            },
+            async loadProfile(token) {
+                try {
+                    const response = await axios.get(this.meApiEndpoint, this.authHeaders(token));
+                    this.profilePictureUrl = response.data.profilePictureUrl || '';
+                } catch (error) {
+                }
             },
             async loadPatients(token) {
                 const response = await axios.get(this.patientsApiEndpoint, this.authHeaders(token));
@@ -210,6 +226,7 @@
 
             this.userName = auth.user?.name || auth.user?.userName || '';
 
+            this.loadProfile(auth.accessToken);
             await this.loadPending(auth.accessToken);
             await this.loadPatients(auth.accessToken);
         }

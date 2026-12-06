@@ -19,6 +19,8 @@ namespace BeaMedicine.Application.DTOs
 
         public string Status { get; set; }
 
+        public string? CancellationReason { get; set; }
+
     }
 
 }

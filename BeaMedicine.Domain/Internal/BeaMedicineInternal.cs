@@ -1887,3 +1887,166 @@ public static class PasswordStrengthEvaluator
 }
 
 #endregion
+
+
+#region CpfHelper
+
+/// <summary>
+/// Utilitários para CPF: limpeza, validação de dígitos verificadores e máscara.
+/// </summary>
+public static class CpfHelper
+{
+    /// <summary>Remove tudo que não for dígito.</summary>
+    public static string OnlyDigits(string? value) =>
+        new string((value ?? string.Empty).Where(char.IsDigit).ToArray());
+
+    /// <summary>Valida um CPF (com ou sem máscara) pelos dígitos verificadores.</summary>
+    public static bool IsValid(string? value)
+    {
+        var digits = OnlyDigits(value);
+
+        if (digits.Length != 11 || digits.Distinct().Count() == 1)
+            return false;
+
+        return digits[9] - '0' == CheckDigit(digits, 9)
+            && digits[10] - '0' == CheckDigit(digits, 10);
+    }
+
+    /// <summary>Aplica a máscara 000.000.000-00 se o CPF tiver 11 dígitos.</summary>
+    public static string Format(string? value)
+    {
+        var digits = OnlyDigits(value);
+
+        return digits.Length == 11
+            ? $"{digits[..3]}.{digits[3..6]}.{digits[6..9]}-{digits[9..]}"
+            : digits;
+    }
+
+    private static int CheckDigit(string digits, int length)
+    {
+        var sum = 0;
+        for (var i = 0; i < length; i++)
+            sum += (digits[i] - '0') * (length + 1 - i);
+
+        var remainder = sum * 10 % 11;
+        return remainder == 10 ? 0 : remainder;
+    }
+}
+
+#endregion
+
+#region TextNormalizer
+
+/// <summary>
+/// Normalização de texto: remoção de acentos, truncamento e comparação sem diferenciar acentuação.
+/// </summary>
+public static class TextNormalizer
+{
+    /// <summary>Remove acentos e diacríticos (ex.: "Obstetrícia" vira "Obstetricia").</summary>
+    public static string RemoveDiacritics(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        var decomposed = value.Normalize(NormalizationForm.FormD);
+        var builder = new StringBuilder(decomposed.Length);
+
+        foreach (var c in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                builder.Append(c);
+        }
+
+        return builder.ToString().Normalize(NormalizationForm.FormC);
+    }
+
+    /// <summary>Corta o texto em <paramref name="maxLength"/> caracteres, adicionando reticências.</summary>
+    public static string Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value) || maxLength <= 0)
+            return string.Empty;
+
+        if (value.Length <= maxLength)
+            return value;
+
+        return maxLength <= 1 ? value[..maxLength] : value[..(maxLength - 1)].TrimEnd() + "…";
+    }
+
+    /// <summary>Compara dois textos ignorando acentos e caixa.</summary>
+    public static bool EqualsIgnoringAccents(string? a, string? b) =>
+        string.Equals(RemoveDiacritics(a), RemoveDiacritics(b), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Indica se <paramref name="text"/> contém <paramref name="term"/>, ignorando acentos e caixa.</summary>
+    public static bool ContainsIgnoringAccents(string? text, string? term) =>
+        RemoveDiacritics(text).Contains(RemoveDiacritics(term), StringComparison.OrdinalIgnoreCase);
+}
+
+#endregion
+
+#region DateRangeHelper
+
+/// <summary>
+/// Operações simples com intervalos de datas (início inclusivo, fim exclusivo).
+/// </summary>
+public static class DateRangeHelper
+{
+    /// <summary>Indica se dois intervalos [startA, endA) e [startB, endB) se sobrepõem.</summary>
+    public static bool Overlaps(DateTime startA, DateTime endA, DateTime startB, DateTime endB) =>
+        startA < endB && startB < endA;
+
+    /// <summary>Início do dia (00:00) preservando o <see cref="DateTimeKind"/>.</summary>
+    public static DateTime StartOfDay(DateTime value) =>
+        new DateTime(value.Year, value.Month, value.Day, 0, 0, 0, value.Kind);
+
+    /// <summary>Início do dia seguinte, útil como limite exclusivo de um filtro por dia.</summary>
+    public static DateTime EndOfDayExclusive(DateTime value) =>
+        StartOfDay(value).AddDays(1);
+
+    /// <summary>Primeiro dia (segunda-feira) da semana que contém a data.</summary>
+    public static DateTime StartOfWeek(DateTime value)
+    {
+        var diff = ((int)value.DayOfWeek + 6) % 7;
+        return StartOfDay(value).AddDays(-diff);
+    }
+
+    /// <summary>Enumera cada dia entre <paramref name="from"/> e <paramref name="to"/>, inclusive.</summary>
+    public static IEnumerable<DateTime> EachDay(DateTime from, DateTime to)
+    {
+        for (var day = StartOfDay(from); day <= StartOfDay(to); day = day.AddDays(1))
+            yield return day;
+    }
+}
+
+#endregion
+
+#region CollectionHelper
+
+/// <summary>
+/// Extensões pequenas para coleções, evitando repetição de verificações de nulo e vazio.
+/// </summary>
+public static class CollectionHelper
+{
+    /// <summary>True quando a coleção é nula ou não tem elementos.</summary>
+    public static bool IsNullOrEmpty<T>(this IEnumerable<T>? source) =>
+        source is null || !source.Any();
+
+    /// <summary>Retorna a própria coleção, ou uma coleção vazia se for nula.</summary>
+    public static IEnumerable<T> OrEmpty<T>(this IEnumerable<T>? source) =>
+        source ?? Enumerable.Empty<T>();
+
+    /// <summary>Executa uma ação para cada elemento da coleção.</summary>
+    public static void ForEach<T>(this IEnumerable<T> source, Action<T> action)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(action);
+
+        foreach (var item in source)
+            action(item);
+    }
+
+    /// <summary>Junta os elementos não vazios em um texto, usando o separador informado.</summary>
+    public static string JoinNonEmpty(this IEnumerable<string?> source, string separator = ", ") =>
+        string.Join(separator, source.Where(s => !string.IsNullOrWhiteSpace(s)));
+}
+
+#endregion

@@ -120,6 +120,36 @@ namespace BeaMedicine.API.Controllers
             return NoContent();
         }
 
+        // PATCH api/patient/appointments/{id}/reschedule
+        [HttpPatch("appointments/{id:guid}/reschedule")]
+        public async Task<IActionResult> RescheduleAppointment(Guid id, [FromBody] RescheduleRequest request)
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var patient = await _context.Patients
+                .FirstOrDefaultAsync(p => p.IdentityUserId == identityUserId);
+
+            if (patient is null) return NotFound(new { message = "Paciente não encontrado." });
+
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(a => a.Id == id && a.PatientId == patient.Id);
+
+            if (appointment is null)
+                return NotFound(new { message = "Consulta não encontrada." });
+
+            if (appointment.Status != Domain.Enums.AppointmentStatus.Confirmed
+                && appointment.Status != Domain.Enums.AppointmentStatus.PendingDoctorApproval)
+                return BadRequest(new { message = "Esta consulta não pode ser reagendada." });
+
+            if (request.NewDate <= DateTime.UtcNow)
+                return BadRequest(new { message = "Escolha uma data futura." });
+
+            await _appointmentService.RescheduleAppointmentAsync(id, request.NewDate);
+
+            return NoContent();
+        }
+
         // GET api/patient/me
         [HttpGet("me")]
         public async Task<IActionResult> GetMe()
@@ -276,4 +306,5 @@ namespace BeaMedicine.API.Controllers
     }
 
     public record UpdateProfileRequest(string Name, string PhoneNumber, string CEP, DateTime BirthDate);
+    public record RescheduleRequest(DateTime NewDate);
 }

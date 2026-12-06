@@ -5,6 +5,8 @@
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
     var indexUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
+    var doctorsUrl = Url.Action("Doctors", "Recepcionist") ?? "/recepcionist/doctors";
+    var profileUrl = Url.Action("Profile", "Recepcionist") ?? "/recepcionist/profile";
     var pendingApiEndpoint = "https://localhost:7001/api/recepcionist/appointments/pending";
     var patientsApiEndpoint = "https://localhost:7001/api/recepcionist/patients";
     var doctorsApiEndpoint = "https://localhost:7001/api/recepcionist/doctors";
@@ -34,6 +36,8 @@
                     <span v-if="pending.length > 0" class="dash-nav__badge">{{ pending.length }}</span>
                 </a>
             </li>
+            <li><a v-bind:href="doctorsUrl"><i class="ri-stethoscope-line"></i> Médicas</a></li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
         <div class="dash-nav__user">
             <div class="dash-nav__avatar">
@@ -64,6 +68,7 @@
         <div v-else class="dash-pending-item" v-for="appointment in pending" v-bind:key="appointment.id">
             <div>
                 <p class="dash-ticket__title">{{ patientName(appointment) }} · {{ doctorName(appointment) }}</p>
+                <span v-if="appointment.status === 'RescheduleRequested'" class="badge-status badge-status--reschedulerequested">Reagendamento solicitado</span>
                 <p class="dash-ticket__meta">{{ weekdayDate(appointment.appointmentDate) }}</p>
                 <p v-if="appointment.description" class="dash-ticket__meta" style="margin-top:2px;">{{ appointment.description }}</p>
             </div>
@@ -101,6 +106,8 @@
                 homeUrl: '@homeUrl',
                 loginUrl: '@loginUrl',
                 indexUrl: '@indexUrl',
+                doctorsUrl: '@doctorsUrl',
+                profileUrl: '@profileUrl',
                 pendingApiEndpoint: '@pendingApiEndpoint',
                 patientsApiEndpoint: '@patientsApiEndpoint',
                 doctorsApiEndpoint: '@doctorsApiEndpoint',

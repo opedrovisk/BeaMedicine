@@ -10,14 +10,17 @@
     var historyApiEndpoint = "https://localhost:7001/api/patient/appointments/history";
     var doctorsApiEndpoint = "https://localhost:7001/api/patient/doctors";
     var meApiEndpoint = "https://localhost:7001/api/patient/me";
+    var appointmentsApiEndpoint = "https://localhost:7001/api/patient/appointments";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
 
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
 
 <div id="app-patient" v-cloak>
 
@@ -57,7 +60,7 @@
 
                 <div v-if="isLoadingUpcoming" class="dash-empty">Carregando...</div>
 
-                <div v-else-if="nextAppointment" class="dash-ticket">
+                <div v-else-if="nextAppointment" class="dash-ticket" style="flex-wrap:wrap;">
                     <div class="dash-ticket__date">
                         <span class="dash-ticket__day">{{ dayNumber(nextAppointment.appointmentDate) }}</span>
                         <span class="dash-ticket__month">{{ monthAbbrev(nextAppointment.appointmentDate) }}</span>
@@ -67,9 +70,26 @@
                             <p class="dash-ticket__title">{{ specialityLabel(nextAppointment) }} · {{ doctorName(nextAppointment) }}</p>
                             <p class="dash-ticket__meta">{{ weekdayTime(nextAppointment.appointmentDate) }}</p>
                         </div>
-                        <span class="badge-status" v-bind:class="statusClass(nextAppointment.status)">
-                            {{ statusLabel(nextAppointment.status) }}
-                        </span>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <span class="badge-status" v-bind:class="statusClass(nextAppointment.status)">
+                                {{ statusLabel(nextAppointment.status) }}
+                            </span>
+                            <button v-if="canReschedule(nextAppointment) && !isRescheduling" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startReschedule">
+                                <i class="ri-calendar-event-line"></i> Reagendar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="dash-inline-form" v-if="isRescheduling">
+                        <input type="datetime-local" class="form-control" v-model="newDate" v-bind:min="minDateTime" />
+                        <div class="dash-inline-form__actions">
+                            <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="submitReschedule" v-bind:disabled="isSubmitting || !newDate">
+                                Solicitar reagendamento
+                            </button>
+                            <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="closeReschedule" v-bind:disabled="isSubmitting">
+                                Voltar
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -101,6 +121,7 @@
                         <div>
                             <p class="dash-history__desc">{{ specialityLabel(appointment) }} · {{ doctorName(appointment) }}</p>
                             <p class="dash-history__date">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                            <p v-if="appointment.status === 'Cancelled' && appointment.cancellationReason" class="dash-history__date">Motivo: {{ appointment.cancellationReason }}</p>
                         </div>
                     </div>
                     <span class="badge-status" v-bind:class="statusClass(appointment.status)">
@@ -162,6 +183,10 @@
                 historyApiEndpoint: '@historyApiEndpoint',
                 doctorsApiEndpoint: '@doctorsApiEndpoint',
                 meApiEndpoint: '@meApiEndpoint',
+                appointmentsApiEndpoint: '@appointmentsApiEndpoint',
+                isRescheduling: false,
+                isSubmitting: false,
+                newDate: '',
                 userName: '',
                 profilePictureUrl: '',
                 upcoming: [],
@@ -196,6 +221,11 @@
             },
             nextAppointment() {
                 return this.upcoming.length > 0 ? this.upcoming[0] : null;
+            },
+            minDateTime() {
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                return now.toISOString().slice(0, 16);
             }
         },
         methods: {
@@ -256,6 +286,38 @@
                     this.isLoadingHistory = false;
                 }
             },
+            canReschedule(appointment) {
+                return ['Confirmed', 'PendingDoctorApproval'].includes(appointment.status);
+            },
+            startReschedule() {
+                this.isRescheduling = true;
+                this.newDate = '';
+            },
+            closeReschedule() {
+                this.isRescheduling = false;
+                this.newDate = '';
+            },
+            async submitReschedule() {
+                const auth = this.getAuth();
+                const appointment = this.nextAppointment;
+                if (!appointment || !this.newDate) return;
+
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(
+                        this.appointmentsApiEndpoint + '/' + appointment.id + '/reschedule',
+                        { newDate: new Date(this.newDate).toISOString() },
+                        this.authHeaders(auth.accessToken)
+                    );
+                    this.closeReschedule();
+                    this.$toast.success('Reagendamento solicitado. Aguarde a confirmação.');
+                    await this.loadUpcoming(auth.accessToken);
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível solicitar o reagendamento.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
             logout() {
                 localStorage.removeItem('beaMedicine.auth');
                 sessionStorage.removeItem('beaMedicine.auth');
@@ -286,5 +348,5 @@
                 this.loadProfile(auth.accessToken)
             ]);
         }
-    }).mount('#app-patient');
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-patient');
 </script>

@@ -21,7 +21,9 @@ namespace BeaMedicine.Domain.Entities
 
         public AppointmentStatus Status { get; private set; }
 
-        public string Observations { get; private set; }
+        public string? Observations { get; private set; }
+
+        public string? CancellationReason { get; private set; }
 
         protected Appointment() { }
 
@@ -44,12 +46,13 @@ namespace BeaMedicine.Domain.Entities
             Status = AppointmentStatus.Confirmed;
         }
 
-        public void Cancel()
+        public void Cancel(string? reason = null)
         {
             Status = AppointmentStatus.Cancelled;
+            CancellationReason = reason;
         }
 
-        public void Complete(string observations = null)
+        public void Complete(string? observations = null)
         {
             Status = AppointmentStatus.Completed;
             Observations = observations;
@@ -60,8 +63,9 @@ namespace BeaMedicine.Domain.Entities
             Status = AppointmentStatus.NoShow;
         }
 
-        public void RequestReschedule()
+        public void RequestReschedule(DateTime newDate)
         {
+            AppointmentDate = newDate;
             Status = AppointmentStatus.RescheduleRequested;
         }
 

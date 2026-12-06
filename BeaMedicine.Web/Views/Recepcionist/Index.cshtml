@@ -5,6 +5,8 @@
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
     var pendingUrl = Url.Action("Pending", "Recepcionist") ?? "/recepcionist/pending";
+    var doctorsUrl = Url.Action("Doctors", "Recepcionist") ?? "/recepcionist/doctors";
+    var profileUrl = Url.Action("Profile", "Recepcionist") ?? "/recepcionist/profile";
     var appointmentsApiEndpoint = "https://localhost:7001/api/recepcionist/appointments";
     var patientsApiEndpoint = "https://localhost:7001/api/recepcionist/patients";
     var doctorsApiEndpoint = "https://localhost:7001/api/recepcionist/doctors";
@@ -33,6 +35,8 @@
                     <span v-if="pendingCount > 0" class="dash-nav__badge">{{ pendingCount }}</span>
                 </a>
             </li>
+            <li><a v-bind:href="doctorsUrl"><i class="ri-stethoscope-line"></i> Médicas</a></li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
         <div class="dash-nav__user">
             <div class="dash-nav__avatar">
@@ -119,6 +123,7 @@
                         <div>
                             <p class="dash-history__desc">{{ patientName(appointment) }} · {{ doctorName(appointment) }}</p>
                             <p class="dash-history__date">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                            <p v-if="appointment.status === 'Cancelled' && appointment.cancellationReason" class="dash-history__date">Motivo: {{ appointment.cancellationReason }}</p>
                         </div>
                     </div>
                     <span class="badge-status" v-bind:class="statusClass(appointment.status)">
@@ -180,6 +185,8 @@
                 homeUrl: '@homeUrl',
                 loginUrl: '@loginUrl',
                 pendingUrl: '@pendingUrl',
+                doctorsUrl: '@doctorsUrl',
+                profileUrl: '@profileUrl',
                 appointmentsApiEndpoint: '@appointmentsApiEndpoint',
                 patientsApiEndpoint: '@patientsApiEndpoint',
                 doctorsApiEndpoint: '@doctorsApiEndpoint',
@@ -212,7 +219,7 @@
                 return (first + last).toUpperCase();
             },
             pendingCount() {
-                return this.appointments.filter(a => a.status === 'PendingDoctorApproval').length;
+                return this.appointments.filter(a => ['PendingDoctorApproval', 'RescheduleRequested'].includes(a.status)).length;
             },
             completedCount() {
                 return this.appointments.filter(a => a.status === 'Completed').length;

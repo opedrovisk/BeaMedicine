@@ -8,6 +8,7 @@
     var profileUrl = Url.Action("Profile", "Doctor") ?? "/doctor/profile";
     var appointmentsApiEndpoint = "https://localhost:7001/api/doctor/appointments";
     var patientsApiEndpoint = "https://localhost:7001/api/doctor/patients";
+    var meApiEndpoint = "https://localhost:7001/api/doctor/me";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -36,8 +37,8 @@
             <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
         <div class="dash-nav__user">
-            <div class="dash-nav__avatar">
-                <span>{{ initials }}</span>
+            <div class="dash-nav__avatar" v-bind:style="avatarStyle">
+                <span v-if="!profilePictureUrl">{{ initials }}</span>
             </div>
             <button type="button" class="dash-nav__logout" v-on:click="logout">
                 <i class="ri-logout-box-r-line"></i> Sair
@@ -120,6 +121,7 @@
                         <div>
                             <p class="dash-history__desc">{{ patientName(appointment) }}</p>
                             <p class="dash-history__date">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                            <p v-if="appointment.status === 'Cancelled' && appointment.cancellationReason" class="dash-history__date">Motivo: {{ appointment.cancellationReason }}</p>
                         </div>
                     </div>
                     <span class="badge-status" v-bind:class="statusClass(appointment.status)">
@@ -167,6 +169,8 @@
                 profileUrl: '@profileUrl',
                 appointmentsApiEndpoint: '@appointmentsApiEndpoint',
                 patientsApiEndpoint: '@patientsApiEndpoint',
+                meApiEndpoint: '@meApiEndpoint',
+                profilePictureUrl: '',
                 userName: '',
                 appointments: [],
                 patients: {},
@@ -194,8 +198,13 @@
                 const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
                 return (first + last).toUpperCase();
             },
+            avatarStyle() {
+                return this.profilePictureUrl
+                    ? { backgroundImage: `url(${this.profilePictureUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                    : {};
+            },
             pendingCount() {
-                return this.appointments.filter(a => a.status === 'PendingDoctorApproval').length;
+                return this.appointments.filter(a => ['PendingDoctorApproval', 'RescheduleRequested'].includes(a.status)).length;
             },
             upcomingConfirmed() {
                 const now = new Date();
@@ -238,6 +247,13 @@
                 const weekday = date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
                 const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
                 return weekday.charAt(0).toUpperCase() + weekday.slice(1) + ' · ' + time;
+            },
+            async loadProfile(token) {
+                try {
+                    const response = await axios.get(this.meApiEndpoint, this.authHeaders(token));
+                    this.profilePictureUrl = response.data.profilePictureUrl || '';
+                } catch (error) {
+                }
             },
             async loadPatients(token) {
                 const response = await axios.get(this.patientsApiEndpoint, this.authHeaders(token));
@@ -297,6 +313,7 @@
 
             this.userName = auth.user?.name || auth.user?.userName || '';
 
+            this.loadProfile(auth.accessToken);
             await this.loadAppointments(auth.accessToken);
             await this.loadPatients(auth.accessToken);
         }

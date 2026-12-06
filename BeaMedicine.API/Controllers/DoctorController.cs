@@ -46,7 +46,8 @@ namespace BeaMedicine.API.Controllers
                     a.PatientId,
                     a.AppointmentDate,
                     a.Description,
-                    Status = a.Status.ToString()
+                    Status = a.Status.ToString(),
+                    a.CancellationReason
                 })
                 .ToListAsync();
 
@@ -66,7 +67,8 @@ namespace BeaMedicine.API.Controllers
 
             var appointments = await _context.Appointments
                 .Where(a => a.DoctorId == doctor.Id
-                         && a.Status == AppointmentStatus.PendingDoctorApproval)
+                         && (a.Status == AppointmentStatus.PendingDoctorApproval
+                          || a.Status == AppointmentStatus.RescheduleRequested))
                 .OrderBy(a => a.AppointmentDate)
                 .Select(a => new
                 {
@@ -74,7 +76,8 @@ namespace BeaMedicine.API.Controllers
                     a.PatientId,
                     a.AppointmentDate,
                     a.Description,
-                    Status = a.Status.ToString()
+                    Status = a.Status.ToString(),
+                    a.CancellationReason
                 })
                 .ToListAsync();
 
@@ -98,7 +101,8 @@ namespace BeaMedicine.API.Controllers
             if (appointment is null)
                 return NotFound(new { message = "Consulta não encontrada." });
 
-            if (appointment.Status != AppointmentStatus.PendingDoctorApproval)
+            if (appointment.Status != AppointmentStatus.PendingDoctorApproval
+                && appointment.Status != AppointmentStatus.RescheduleRequested)
                 return BadRequest(new { message = "Apenas consultas solicitadas podem ser confirmadas." });
 
             appointment.Confirm();
@@ -127,10 +131,16 @@ namespace BeaMedicine.API.Controllers
             if (appointment.Status == AppointmentStatus.Cancelled)
                 return BadRequest(new { message = "Consulta já está cancelada." });
 
-            appointment.Cancel();
+            var reason = request.Reason?.Trim();
+            if (string.IsNullOrWhiteSpace(reason))
+                return BadRequest(new { message = "Informe o motivo do cancelamento." });
+            if (reason.Length > 500)
+                return BadRequest(new { message = "O motivo deve ter no máximo 500 caracteres." });
+
+            appointment.Cancel(reason);
             await _context.SaveChangesAsync();
 
-            return Ok(new { message = "Consulta cancelada.", reason = request.Reason });
+            return Ok(new { message = "Consulta cancelada.", reason });
         }
 
         [HttpPatch("appointments/{id:guid}/complete")]
@@ -153,10 +163,14 @@ namespace BeaMedicine.API.Controllers
             if (appointment.Status != AppointmentStatus.Confirmed)
                 return BadRequest(new { message = "Apenas consultas confirmadas podem ser finalizadas." });
 
-            appointment.Complete();
+            var observations = string.IsNullOrWhiteSpace(request.Observations) ? null : request.Observations.Trim();
+            if (observations is { Length: > 1000 })
+                return BadRequest(new { message = "As observações devem ter no máximo 1000 caracteres." });
+
+            appointment.Complete(observations);
             await _context.SaveChangesAsync();
 
-            return Ok(new { message = "Consulta finalizada.", observations = request.Observations });
+            return Ok(new { message = "Consulta finalizada.", observations });
         }
 
         [HttpGet("patients")]

@@ -23,6 +23,8 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
 
             builder.Property(a => a.Observations).HasMaxLength(1000);
 
+            builder.Property(a => a.CancellationReason).HasMaxLength(500);
+
             builder.Property(a => a.DoctorId).IsRequired();
 
             builder.Property(a => a.PatientId).IsRequired();
