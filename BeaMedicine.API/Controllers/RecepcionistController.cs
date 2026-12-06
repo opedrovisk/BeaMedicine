@@ -130,6 +130,21 @@ namespace BeaMedicine.API.Controllers
 
             return Ok(doctors);
         }
+
+        [HttpGet("patients")]
+        public async Task<IActionResult> GetPatients()
+        {
+            var patients = await _context.Patients
+                .OrderBy(p => p.Name)
+                .Select(p => new
+                {
+                    p.Id,
+                    p.Name
+                })
+                .ToListAsync();
+
+            return Ok(patients);
+        }
     }
 
     public record CancelRequest(string Reason);
