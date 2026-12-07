@@ -22,6 +22,12 @@ namespace BeaMedicine.Infrastructure.Data
 
         public DbSet<Recepcionist> Recepcionists { get; set; }
 
+        public DbSet<DoctorSchedule> DoctorSchedules { get; set; }
+
+        public DbSet<ScheduleBlock> ScheduleBlocks { get; set; }
+
+        public DbSet<Notification> Notifications { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

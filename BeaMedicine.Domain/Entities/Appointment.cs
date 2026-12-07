@@ -25,6 +25,10 @@ namespace BeaMedicine.Domain.Entities
 
         public string? CancellationReason { get; private set; }
 
+        public DateTime? CheckedInAtUtc { get; private set; }
+
+        public DateTime? ReportReleasedAtUtc { get; private set; }
+
         protected Appointment() { }
 
         public Appointment(
@@ -38,7 +42,22 @@ namespace BeaMedicine.Domain.Entities
             DoctorId = doctorId;
             AppointmentDate = appointmentDate;
             Description = description;
+            Status = AppointmentStatus.PendingRecepcionistReview;
+        }
+
+        public void ApproveByRecepcionist()
+        {
             Status = AppointmentStatus.PendingDoctorApproval;
+        }
+
+        public void CheckIn()
+        {
+            CheckedInAtUtc = DateTime.UtcNow;
+        }
+
+        public void ReleaseReport()
+        {
+            ReportReleasedAtUtc = DateTime.UtcNow;
         }
 
         public void Confirm()

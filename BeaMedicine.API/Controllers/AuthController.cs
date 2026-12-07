@@ -89,6 +89,7 @@ public class AuthController : ControllerBase
                     speciality,
                     identityUser.Id);
                 _context.Doctors.Add(doctor);
+                _context.DoctorSchedules.AddRange(DoctorSchedule.CreateDefaults(doctor.Id));
                 break;
 
             case "Recepcionist":

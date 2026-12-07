@@ -145,7 +145,20 @@
                 <div class="input-wrap">
                     <i class="far fa-calendar-alt input-icon"></i>
                     <input type="text" ref="dateInput" class="form-control login-input"
-                           placeholder="Data e horário" autocomplete="off" readonly required />
+                           placeholder="Escolha o dia" autocomplete="off" readonly required />
+                </div>
+            </div>
+
+            <div v-if="selectedDay" class="slot-section">
+                <p class="slot-section__label">Horários livres</p>
+                <p v-if="isLoadingSlots" class="dash-empty">Carregando horários...</p>
+                <p v-else-if="slots.length === 0" class="dash-empty">Sem horários livres neste dia. Tente outra data.</p>
+                <div v-else class="slot-grid">
+                    <button type="button" class="slot-btn" v-for="slot in slots" v-bind:key="slot"
+                            v-bind:class="{ 'slot-btn--active': appointmentDate === slot }"
+                            v-on:click="appointmentDate = slot">
+                        {{ slotLabel(slot) }}
+                    </button>
                 </div>
             </div>
 
@@ -180,6 +193,7 @@
     </main>
 </div>
 
+<script src="~/js/notifications.js" asp-append-version="true"></script>
 <script>
     const { createApp } = Vue;
 
@@ -209,6 +223,9 @@
                 isLoadingDoctors: true,
                 selectedDoctorId: '',
                 appointmentDate: '',
+                selectedDay: '',
+                slots: [],
+                isLoadingSlots: false,
                 description: '',
                 isSubmitting: false,
                 isSubmitted: false
@@ -242,6 +259,26 @@
                 this.selectedSpeciality = key;
                 this.selectedDoctorId = '';
                 this.step = 2;
+            },
+            slotLabel(iso) {
+                return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            },
+            async loadSlots() {
+                this.appointmentDate = '';
+                this.slots = [];
+                if (!this.selectedDay || !this.selectedDoctorId) return;
+
+                this.isLoadingSlots = true;
+                try {
+                    const response = await axios.get(
+                        this.doctorsApiEndpoint + '/' + this.selectedDoctorId + '/slots?date=' + this.selectedDay,
+                        this.authHeaders());
+                    this.slots = response.data.map(s => s.startUtc);
+                } catch (error) {
+                    this.$toast.error('Não foi possível carregar os horários.');
+                } finally {
+                    this.isLoadingSlots = false;
+                }
             },
             async loadDoctors() {
                 this.isLoadingDoctors = true;
@@ -282,6 +319,11 @@
                 window.location.href = this.loginUrl;
             }
         },
+        watch: {
+            selectedDoctorId() {
+                this.loadSlots();
+            }
+        },
         async mounted() {
             const auth = this.getAuth();
             if (!auth || !auth.accessToken) {
@@ -292,14 +334,15 @@
 
             flatpickr(this.$refs.dateInput, {
                 locale: 'pt',
-                dateFormat: 'Y-m-d H:i',
-                enableTime: true,
-                time_24hr: true,
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd/m/Y',
                 minDate: 'today',
+                maxDate: new Date().fp_incr(90),
                 disableMobile: true,
-                onChange: (selectedDates) => {
-                    const date = selectedDates[0];
-                    this.appointmentDate = date ? date.toISOString() : '';
+                onChange: (selectedDates, dateStr) => {
+                    this.selectedDay = dateStr;
+                    this.loadSlots();
                 }
             });
 

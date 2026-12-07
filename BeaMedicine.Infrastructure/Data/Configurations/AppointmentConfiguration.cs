@@ -15,7 +15,11 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
 
             builder.HasKey(a => a.Id);
 
-            builder.Property(a => a.AppointmentDate).IsRequired();
+            builder.Property(a => a.AppointmentDate).IsRequired().HasConversion(UtcConverters.Required);
+
+            builder.Property(a => a.CheckedInAtUtc).HasConversion(UtcConverters.Optional);
+
+            builder.Property(a => a.ReportReleasedAtUtc).HasConversion(UtcConverters.Optional);
 
             builder.Property(a => a.Description).HasMaxLength(500);
 

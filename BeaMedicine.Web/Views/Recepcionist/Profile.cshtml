@@ -4,6 +4,7 @@
 
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var agendaUrl = Url.Action("Agenda", "Recepcionist") ?? "/recepcionist/agenda";
     var indexUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
     var pendingUrl = Url.Action("Pending", "Recepcionist") ?? "/recepcionist/pending";
     var doctorsUrl = Url.Action("Doctors", "Recepcionist") ?? "/recepcionist/doctors";
@@ -32,6 +33,7 @@
         <ul class="dash-nav__links">
             <li><a v-bind:href="indexUrl"><i class="ri-home-5-line"></i> Início</a></li>
             <li><a v-bind:href="pendingUrl"><i class="ri-time-line"></i> Pendentes</a></li>
+            <li><a v-bind:href="agendaUrl"><i class="ri-calendar-2-line"></i> Agenda</a></li>
             <li><a v-bind:href="doctorsUrl"><i class="ri-stethoscope-line"></i> Médicas</a></li>
             <li><a href="#" class="active"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
@@ -121,6 +123,7 @@
     </main>
 </div>
 
+<script src="~/js/notifications.js" asp-append-version="true"></script>
 <script>
     const { createApp } = Vue;
 
@@ -129,6 +132,7 @@
             return {
                 loginUrl: '@loginUrl',
                 homeUrl: '@homeUrl',
+                agendaUrl: '@agendaUrl',
                 indexUrl: '@indexUrl',
                 pendingUrl: '@pendingUrl',
                 doctorsUrl: '@doctorsUrl',

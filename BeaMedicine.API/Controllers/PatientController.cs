@@ -1,4 +1,6 @@
-﻿using BeaMedicine.Application.DTOs;
+﻿using BeaMedicine.API.Services;
+using BeaMedicine.Application.DTOs;
+using BeaMedicine.Domain.Internal;
 using BeaMedicine.Domain.Enums;
 using BeaMedicine.Application.Interfaces;
 using BeaMedicine.Infrastructure.Data;
@@ -21,12 +23,21 @@ namespace BeaMedicine.API.Controllers
         private readonly IAppointmentService _appointmentService;
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _environment;
+        private readonly AvailabilityService _availability;
+        private readonly AppointmentNotifier _notifier;
 
-        public PatientController(IAppointmentService appointmentService, AppDbContext context, IWebHostEnvironment environment)
+        public PatientController(
+            IAppointmentService appointmentService,
+            AppDbContext context,
+            IWebHostEnvironment environment,
+            AvailabilityService availability,
+            AppointmentNotifier notifier)
         {
             _appointmentService = appointmentService;
             _context = context;
             _environment = environment;
+            _availability = availability;
+            _notifier = notifier;
         }
 
         // GET api/patient/appointments/upcoming
@@ -86,10 +97,29 @@ namespace BeaMedicine.API.Controllers
 
             if (patient is null) return NotFound(new { message = "Paciente não encontrado." });
 
+            var doctorExists = await _context.Doctors.AnyAsync(d => d.Id == dto.DoctorId);
+            if (!doctorExists) return NotFound(new { message = "Médica não encontrada." });
+
+            var openCount = await _context.Appointments.CountAsync(a => a.PatientId == patient.Id
+                && (a.Status == AppointmentStatus.PendingRecepcionistReview
+                    || a.Status == AppointmentStatus.PendingDoctorApproval
+                    || a.Status == AppointmentStatus.RescheduleRequested));
+
+            if (openCount >= BeaMedicineConstants.MaxPendingAppointmentsPerPatient)
+                return BadRequest(new { message = $"Você já tem {openCount} solicitações em análise. Aguarde a resposta antes de pedir outra." });
+
+            dto.AppointmentDate = ClinicTime.EnsureUtc(dto.AppointmentDate);
+
+            var slotError = await _availability.ValidateAsync(dto.DoctorId, dto.AppointmentDate, forStaff: false);
+            if (slotError is not null) return BadRequest(new { message = slotError });
+
             dto.PatientId = patient.Id;
             dto.Status = "Requested";
 
             var appointmentId = await _appointmentService.RequestAppointmentAsync(dto);
+
+            var created = await _context.Appointments.FirstOrDefaultAsync(a => a.Id == appointmentId);
+            if (created is not null) await _notifier.RequestedAsync(created);
 
             return CreatedAtAction(nameof(GetUpcoming), new { id = appointmentId }, new { id = appointmentId });
         }
@@ -117,6 +147,8 @@ namespace BeaMedicine.API.Controllers
 
             await _appointmentService.CancelAppointmentAsync(id);
 
+            await _notifier.CancelledAsync(appointment, "Patient", null);
+
             return NoContent();
         }
 
@@ -138,16 +170,68 @@ namespace BeaMedicine.API.Controllers
             if (appointment is null)
                 return NotFound(new { message = "Consulta não encontrada." });
 
-            if (appointment.Status != Domain.Enums.AppointmentStatus.Confirmed
-                && appointment.Status != Domain.Enums.AppointmentStatus.PendingDoctorApproval)
+            if (appointment.Status != AppointmentStatus.Confirmed
+                && appointment.Status != AppointmentStatus.PendingDoctorApproval
+                && appointment.Status != AppointmentStatus.PendingRecepcionistReview)
                 return BadRequest(new { message = "Esta consulta não pode ser reagendada." });
 
-            if (request.NewDate <= DateTime.UtcNow)
+            var newDate = ClinicTime.EnsureUtc(request.NewDate);
+
+            if (newDate <= DateTime.UtcNow)
                 return BadRequest(new { message = "Escolha uma data futura." });
 
-            await _appointmentService.RescheduleAppointmentAsync(id, request.NewDate);
+            var slotError = await _availability.ValidateAsync(appointment.DoctorId, newDate, forStaff: false, ignoreAppointmentId: appointment.Id);
+            if (slotError is not null) return BadRequest(new { message = slotError });
+
+            await _appointmentService.RescheduleAppointmentAsync(id, newDate);
+
+            var updated = await _context.Appointments.FirstAsync(a => a.Id == id);
+            await _notifier.RescheduleRequestedAsync(updated);
 
             return NoContent();
+        }
+
+        // GET api/patient/doctors/{doctorId}/slots?date=yyyy-MM-dd
+        [HttpGet("doctors/{doctorId:guid}/slots")]
+        public async Task<IActionResult> GetSlots(Guid doctorId, [FromQuery] string date)
+        {
+            if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", out var day))
+                return BadRequest(new { message = "Data inválida." });
+
+            var slots = await _availability.GetDayAsync(doctorId, day, forStaff: false);
+
+            return Ok(slots.Where(s => s.Status == "Free").Select(s => new { s.StartUtc }));
+        }
+
+        // GET api/patient/reports
+        [HttpGet("reports")]
+        public async Task<IActionResult> GetReports()
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var patient = await _context.Patients
+                .FirstOrDefaultAsync(p => p.IdentityUserId == identityUserId);
+
+            if (patient is null) return NotFound(new { message = "Paciente não encontrado." });
+
+            var reports = await _context.Appointments
+                .Where(a => a.PatientId == patient.Id
+                         && a.Status == AppointmentStatus.Completed
+                         && a.ReportReleasedAtUtc != null)
+                .OrderByDescending(a => a.AppointmentDate)
+                .Select(a => new
+                {
+                    a.Id,
+                    a.DoctorId,
+                    a.AppointmentDate,
+                    a.Description,
+                    a.Observations,
+                    a.ReportReleasedAtUtc
+                })
+                .ToListAsync();
+
+            return Ok(reports);
         }
 
         // GET api/patient/me

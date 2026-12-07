@@ -11,6 +11,7 @@ namespace BeaMedicine.Domain.Enums
         Confirmed = 3,
         Cancelled = 4,
         Completed = 5,
-        NoShow = 6
+        NoShow = 6,
+        PendingRecepcionistReview = 7
     }
 }

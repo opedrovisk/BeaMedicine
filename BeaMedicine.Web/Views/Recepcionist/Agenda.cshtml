@@ -1,0 +1,398 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Agenda das médicas";
+
+    var loginUrl = Url.Action("Index", "Login") ?? "/login";
+    var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var indexUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
+    var pendingUrl = Url.Action("Pending", "Recepcionist") ?? "/recepcionist/pending";
+    var doctorsUrl = Url.Action("Doctors", "Recepcionist") ?? "/recepcionist/doctors";
+    var profileUrl = Url.Action("Profile", "Recepcionist") ?? "/recepcionist/profile";
+    var apiBase = "https://localhost:7001/api/recepcionist";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
+
+<div id="app-recepcionist-agenda" v-cloak>
+
+    <nav class="dash-nav">
+        <a class="dash-nav__logo" v-bind:href="homeUrl">
+            <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" />
+        </a>
+        <ul class="dash-nav__links">
+            <li><a v-bind:href="indexUrl"><i class="ri-home-5-line"></i> Início</a></li>
+            <li><a v-bind:href="pendingUrl"><i class="ri-time-line"></i> Pendentes</a></li>
+            <li><a href="#" class="active"><i class="ri-calendar-2-line"></i> Agenda</a></li>
+            <li><a v-bind:href="doctorsUrl"><i class="ri-stethoscope-line"></i> Médicas</a></li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
+        </ul>
+        <div class="dash-nav__user">
+            <div class="dash-nav__avatar">
+                <span>{{ initials }}</span>
+            </div>
+            <button type="button" class="dash-nav__logout" v-on:click="logout">
+                <i class="ri-logout-box-r-line"></i> Sair
+            </button>
+        </div>
+    </nav>
+
+    <main class="dash-main">
+        <div class="dash-hero">
+            <div>
+                <p class="dash-greeting__name">Agenda das médicas</p>
+                <p class="dash-greeting__sub">Veja horários livres e ocupados, agende para uma paciente e gerencie bloqueios.</p>
+            </div>
+        </div>
+
+        <div class="dash-card" style="margin-bottom:24px;">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <select class="form-control" style="max-width:280px;" v-model="doctorId" v-on:change="reloadAll">
+                    <option value="" disabled>Escolha a médica</option>
+                    <option v-for="doctor in doctorList" v-bind:key="doctor.id" v-bind:value="doctor.id">
+                        {{ doctor.name }} · {{ specialityLabel(doctor.speciality) }}
+                    </option>
+                </select>
+                <input type="date" class="form-control" style="max-width:200px;" v-model="day" v-on:change="loadAgenda" />
+            </div>
+        </div>
+
+        <p v-if="!doctorId" class="dash-empty">Escolha uma médica para ver a agenda.</p>
+
+        <div v-else>
+            <!-- Dia -->
+            <p class="dash-card__label">Horários do dia</p>
+            <div class="dash-card" style="margin-bottom:24px;">
+                <p v-if="isLoadingAgenda" class="dash-empty">Carregando...</p>
+                <p v-else-if="slots.length === 0" class="dash-empty">Sem horários de atendimento neste dia (veja o horário semanal abaixo).</p>
+                <div v-else>
+                    <div v-for="slot in slots" v-bind:key="slot.startUtc">
+                        <div class="agenda-row" v-bind:class="{ 'agenda-row--free': slot.status === 'Free' }">
+                            <span class="agenda-row__time">{{ slotTime(slot.startUtc) }}</span>
+                            <span class="agenda-row__body">{{ slotText(slot) }}</span>
+                            <span v-if="slot.checkedIn" class="badge-status badge-status--completed">Presente</span>
+                            <span v-if="slot.status === 'Booked'" class="badge-status" v-bind:class="statusClass(slot.appointmentStatus)">{{ statusLabel(slot.appointmentStatus) }}</span>
+                            <div class="agenda-row__actions">
+                                <button v-if="slot.status === 'Free' && bookingSlot !== slot.startUtc" type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="startBooking(slot)">
+                                    <i class="ri-user-add-line"></i> Agendar
+                                </button>
+                                <button v-if="slot.status === 'Blocked'" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="removeBlock(slot.blockId)" v-bind:disabled="isSubmitting">
+                                    Desbloquear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="dash-inline-form" v-if="bookingSlot === slot.startUtc" style="margin:0 14px 12px;">
+                            <select class="form-control" v-model="bookingPatientId" style="margin-bottom:8px;">
+                                <option value="" disabled>Escolha a paciente</option>
+                                <option v-for="patient in patientList" v-bind:key="patient.id" v-bind:value="patient.id">{{ patient.name }}</option>
+                            </select>
+                            <input type="text" class="form-control" v-model.trim="bookingDescription" maxlength="200" placeholder="Motivo da consulta (opcional)" style="margin-bottom:8px;" />
+                            <div class="dash-inline-form__actions">
+                                <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="confirmBooking(slot)" v-bind:disabled="isSubmitting || !bookingPatientId">
+                                    Confirmar agendamento
+                                </button>
+                                <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="bookingSlot = null" v-bind:disabled="isSubmitting">
+                                    Voltar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloqueios -->
+            <p class="dash-card__label">Bloqueios de horário</p>
+            <div class="dash-card" style="margin-bottom:24px;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                    <input type="datetime-local" class="form-control" style="max-width:220px;" v-model="blockForm.start" />
+                    <input type="datetime-local" class="form-control" style="max-width:220px;" v-model="blockForm.end" />
+                    <input type="text" class="form-control" style="max-width:260px;" v-model.trim="blockForm.reason" maxlength="200" placeholder="Motivo (folga, congresso...)" />
+                    <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="createBlock" v-bind:disabled="isSubmitting || !blockForm.start || !blockForm.end || !blockForm.reason">
+                        <i class="ri-lock-line"></i> Bloquear
+                    </button>
+                </div>
+
+                <p v-if="blocks.length === 0" class="dash-empty">Nenhum bloqueio futuro.</p>
+                <div class="agenda-row" v-for="block in blocks" v-bind:key="block.id">
+                    <span class="agenda-row__body">{{ fullDateTime(block.startUtc) }} até {{ fullDateTime(block.endUtc) }} · {{ block.reason }}</span>
+                    <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="removeBlock(block.id)" v-bind:disabled="isSubmitting">
+                        Remover
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horário semanal -->
+            <p class="dash-card__label">Horário semanal de atendimento</p>
+            <div class="dash-card">
+                <p class="dash-empty" style="margin-bottom:12px;">Horários em intervalos de 30 minutos, no horário de Brasília. Um dia pode ter mais de uma faixa.</p>
+
+                <div class="agenda-schedule-row" v-for="(entry, index) in schedule" v-bind:key="index">
+                    <select class="form-control" v-model.number="entry.dayOfWeek">
+                        <option v-for="(name, i) in weekdays" v-bind:key="i" v-bind:value="i">{{ name }}</option>
+                    </select>
+                    <input type="time" class="form-control" v-model="entry.startTime" />
+                    <input type="time" class="form-control" v-model="entry.endTime" />
+                    <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="schedule.splice(index, 1)">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                </div>
+
+                <div style="display:flex;gap:10px;margin-top:12px;">
+                    <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="addScheduleRow">
+                        <i class="ri-add-line"></i> Adicionar faixa
+                    </button>
+                    <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="saveSchedule" v-bind:disabled="isSubmitting">
+                        Salvar horário semanal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="~/js/notifications.js" asp-append-version="true"></script>
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                homeUrl: '@homeUrl',
+                loginUrl: '@loginUrl',
+                indexUrl: '@indexUrl',
+                pendingUrl: '@pendingUrl',
+                doctorsUrl: '@doctorsUrl',
+                profileUrl: '@profileUrl',
+                apiBase: '@apiBase',
+                userName: '',
+                doctorList: [],
+                patientList: [],
+                patients: {},
+                doctorId: '',
+                day: '',
+                slots: [],
+                blocks: [],
+                schedule: [],
+                isLoadingAgenda: false,
+                isSubmitting: false,
+                bookingSlot: null,
+                bookingPatientId: '',
+                bookingDescription: '',
+                blockForm: { start: '', end: '', reason: '' },
+                weekdays: ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'],
+                statusLabels: {
+                    PendingRecepcionistReview: 'Em análise pela recepção',
+                    PendingDoctorApproval: 'Aguardando aprovação',
+                    RescheduleRequested: 'Reagendamento solicitado',
+                    Confirmed: 'Confirmada'
+                },
+                specialtyLabels: {
+                    Gynecology: 'Ginecologia',
+                    Obstetrics: 'Obstetrícia',
+                    Mastology: 'Mastologia',
+                    FemaleEndocrinology: 'Endocrinologia feminina',
+                    FemaleNutrition: 'Nutrição feminina',
+                    FemalePsychology: 'Psicologia feminina',
+                    FemaleDermatology: 'Dermatologia feminina',
+                    PelvicPhysiotherapy: 'Fisioterapia pélvica'
+                }
+            };
+        },
+        computed: {
+            initials() {
+                const parts = (this.userName || 'R').trim().split(' ');
+                const first = parts[0]?.[0] || '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+                return (first + last).toUpperCase();
+            }
+        },
+        methods: {
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            headers() {
+                return { headers: { Authorization: 'Bearer ' + this.getAuth().accessToken, Accept: 'application/json' } };
+            },
+            toDateInput(date) {
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${date.getFullYear()}-${month}-${day}`;
+            },
+            specialityLabel(key) {
+                return this.specialtyLabels[key] || key;
+            },
+            statusLabel(status) {
+                return this.statusLabels[status] || status;
+            },
+            statusClass(status) {
+                return 'badge-status--' + (status || '').toLowerCase();
+            },
+            slotTime(iso) {
+                return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            },
+            fullDateTime(iso) {
+                return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            },
+            slotText(slot) {
+                if (slot.status === 'Booked') {
+                    const patient = this.patients[slot.patientId];
+                    return patient ? patient.name : 'Paciente';
+                }
+                if (slot.status === 'Blocked') return 'Bloqueado · ' + slot.blockReason;
+                if (slot.status === 'Free') return 'Livre';
+                return 'Indisponível';
+            },
+            errorMessage(error, fallback) {
+                return error?.response?.data?.message || fallback;
+            },
+            async loadBase() {
+                const [doctors, patients] = await Promise.all([
+                    axios.get(this.apiBase + '/doctors', this.headers()),
+                    axios.get(this.apiBase + '/patients', this.headers())
+                ]);
+                this.doctorList = doctors.data;
+                this.patientList = patients.data;
+                this.patients = Object.fromEntries(patients.data.map(p => [p.id, p]));
+            },
+            async loadAgenda() {
+                if (!this.doctorId || !this.day) return;
+                this.bookingSlot = null;
+                this.isLoadingAgenda = true;
+                try {
+                    const response = await axios.get(
+                        this.apiBase + '/doctors/' + this.doctorId + '/agenda?date=' + this.day, this.headers());
+                    this.slots = response.data;
+                } catch (error) {
+                    this.$toast.error(this.errorMessage(error, 'Não foi possível carregar a agenda.'));
+                } finally {
+                    this.isLoadingAgenda = false;
+                }
+            },
+            async loadBlocks() {
+                try {
+                    const response = await axios.get(this.apiBase + '/doctors/' + this.doctorId + '/blocks', this.headers());
+                    this.blocks = response.data;
+                } catch (error) {
+                    this.$toast.error('Não foi possível carregar os bloqueios.');
+                }
+            },
+            async loadSchedule() {
+                try {
+                    const response = await axios.get(this.apiBase + '/doctors/' + this.doctorId + '/schedule', this.headers());
+                    this.schedule = response.data;
+                } catch (error) {
+                    this.$toast.error('Não foi possível carregar o horário semanal.');
+                }
+            },
+            async reloadAll() {
+                if (!this.doctorId) return;
+                await Promise.all([this.loadAgenda(), this.loadBlocks(), this.loadSchedule()]);
+            },
+            startBooking(slot) {
+                this.bookingSlot = slot.startUtc;
+                this.bookingPatientId = '';
+                this.bookingDescription = '';
+            },
+            async confirmBooking(slot) {
+                this.isSubmitting = true;
+                try {
+                    await axios.post(this.apiBase + '/appointments', {
+                        patientId: this.bookingPatientId,
+                        doctorId: this.doctorId,
+                        appointmentDate: slot.startUtc,
+                        description: this.bookingDescription || null
+                    }, this.headers());
+                    this.$toast.success('Consulta agendada. Aguardando confirmação da médica.');
+                    this.bookingSlot = null;
+                    await this.loadAgenda();
+                } catch (error) {
+                    this.$toast.error(this.errorMessage(error, 'Não foi possível agendar a consulta.'));
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            async createBlock() {
+                this.isSubmitting = true;
+                try {
+                    await axios.post(this.apiBase + '/doctors/' + this.doctorId + '/blocks', {
+                        startUtc: new Date(this.blockForm.start).toISOString(),
+                        endUtc: new Date(this.blockForm.end).toISOString(),
+                        reason: this.blockForm.reason
+                    }, this.headers());
+                    this.blockForm = { start: '', end: '', reason: '' };
+                    this.$toast.success('Horário bloqueado.');
+                    await Promise.all([this.loadBlocks(), this.loadAgenda()]);
+                } catch (error) {
+                    this.$toast.error(this.errorMessage(error, 'Não foi possível criar o bloqueio.'));
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            async removeBlock(id) {
+                this.isSubmitting = true;
+                try {
+                    await axios.delete(this.apiBase + '/blocks/' + id, this.headers());
+                    this.$toast.success('Bloqueio removido.');
+                    await Promise.all([this.loadBlocks(), this.loadAgenda()]);
+                } catch (error) {
+                    this.$toast.error(this.errorMessage(error, 'Não foi possível remover o bloqueio.'));
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            addScheduleRow() {
+                this.schedule.push({ dayOfWeek: 1, startTime: '08:00', endTime: '12:00' });
+            },
+            async saveSchedule() {
+                this.isSubmitting = true;
+                try {
+                    await axios.put(this.apiBase + '/doctors/' + this.doctorId + '/schedule',
+                        this.schedule.map(s => ({ dayOfWeek: s.dayOfWeek, startTime: s.startTime, endTime: s.endTime })),
+                        this.headers());
+                    this.$toast.success('Horário semanal salvo.');
+                    await this.loadAgenda();
+                } catch (error) {
+                    this.$toast.error(this.errorMessage(error, 'Não foi possível salvar o horário semanal.'));
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
+
+            this.userName = auth.user?.name || auth.user?.userName || '';
+            this.day = this.toDateInput(new Date());
+
+            try {
+                await this.loadBase();
+            } catch (error) {
+                this.$toast.error('Não foi possível carregar médicas e pacientes.');
+                return;
+            }
+
+            const preselected = new URLSearchParams(window.location.search).get('doctorId');
+            if (preselected && this.doctorList.some(d => d.id === preselected)) {
+                this.doctorId = preselected;
+                await this.reloadAll();
+            }
+        }
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-recepcionist-agenda');
+</script>

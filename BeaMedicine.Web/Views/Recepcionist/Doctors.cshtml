@@ -4,6 +4,7 @@
 
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var agendaUrl = Url.Action("Agenda", "Recepcionist") ?? "/recepcionist/agenda";
     var indexUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
     var pendingUrl = Url.Action("Pending", "Recepcionist") ?? "/recepcionist/pending";
     var profileUrl = Url.Action("Profile", "Recepcionist") ?? "/recepcionist/profile";
@@ -28,6 +29,7 @@
         <ul class="dash-nav__links">
             <li><a v-bind:href="indexUrl"><i class="ri-home-5-line"></i> Início</a></li>
             <li><a v-bind:href="pendingUrl"><i class="ri-time-line"></i> Pendentes</a></li>
+            <li><a v-bind:href="agendaUrl"><i class="ri-calendar-2-line"></i> Agenda</a></li>
             <li><a href="#" class="active"><i class="ri-stethoscope-line"></i> Médicas</a></li>
             <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
@@ -67,11 +69,15 @@
                     <span class="doctor-select-card__speciality">{{ specialityLabel(doctor.speciality) }}</span>
                     <span class="doctor-select-card__speciality">{{ doctor.email }}<template v-if="doctor.phoneNumber"> · {{ doctor.phoneNumber }}</template></span>
                 </span>
+                <a class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" style="margin-left:auto;" v-bind:href="agendaUrl + '?doctorId=' + doctor.id">
+                    <i class="ri-calendar-2-line"></i> Agenda
+                </a>
             </div>
         </div>
     </main>
 </div>
 
+<script src="~/js/notifications.js" asp-append-version="true"></script>
 <script>
     const { createApp } = Vue;
 
@@ -79,6 +85,7 @@
         data() {
             return {
                 homeUrl: '@homeUrl',
+                agendaUrl: '@agendaUrl',
                 loginUrl: '@loginUrl',
                 indexUrl: '@indexUrl',
                 pendingUrl: '@pendingUrl',

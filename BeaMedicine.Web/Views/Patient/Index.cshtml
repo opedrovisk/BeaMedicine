@@ -11,6 +11,7 @@
     var doctorsApiEndpoint = "https://localhost:7001/api/patient/doctors";
     var meApiEndpoint = "https://localhost:7001/api/patient/me";
     var appointmentsApiEndpoint = "https://localhost:7001/api/patient/appointments";
+    var reportsUrl = Url.Action("Reports", "Patient") ?? "/patient/reports";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -60,35 +61,63 @@
 
                 <div v-if="isLoadingUpcoming" class="dash-empty">Carregando...</div>
 
-                <div v-else-if="nextAppointment" class="dash-ticket" style="flex-wrap:wrap;">
-                    <div class="dash-ticket__date">
-                        <span class="dash-ticket__day">{{ dayNumber(nextAppointment.appointmentDate) }}</span>
-                        <span class="dash-ticket__month">{{ monthAbbrev(nextAppointment.appointmentDate) }}</span>
-                    </div>
-                    <div class="dash-ticket__body">
-                        <div>
-                            <p class="dash-ticket__title">{{ specialityLabel(nextAppointment) }} · {{ doctorName(nextAppointment) }}</p>
-                            <p class="dash-ticket__meta">{{ weekdayTime(nextAppointment.appointmentDate) }}</p>
+                <div v-else-if="upcoming.length > 0">
+                    <div class="dash-ticket" style="flex-wrap:wrap;margin-bottom:12px;" v-for="appointment in upcoming" v-bind:key="appointment.id">
+                        <div class="dash-ticket__date">
+                            <span class="dash-ticket__day">{{ dayNumber(appointment.appointmentDate) }}</span>
+                            <span class="dash-ticket__month">{{ monthAbbrev(appointment.appointmentDate) }}</span>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <span class="badge-status" v-bind:class="statusClass(nextAppointment.status)">
-                                {{ statusLabel(nextAppointment.status) }}
-                            </span>
-                            <button v-if="canReschedule(nextAppointment) && !isRescheduling" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startReschedule">
-                                <i class="ri-calendar-event-line"></i> Reagendar
-                            </button>
+                        <div class="dash-ticket__body">
+                            <div>
+                                <p class="dash-ticket__title">{{ specialityLabel(appointment) }} · {{ doctorName(appointment) }}</p>
+                                <p class="dash-ticket__meta">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <span class="badge-status" v-bind:class="statusClass(appointment.status)">
+                                    {{ statusLabel(appointment.status) }}
+                                </span>
+                                <button v-if="canReschedule(appointment) && reschedulingId !== appointment.id" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startReschedule(appointment)">
+                                    <i class="ri-calendar-event-line"></i> Reagendar
+                                </button>
+                                <button v-if="canCancel(appointment) && cancelingId !== appointment.id" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startCancel(appointment)">
+                                    <i class="ri-close-circle-line"></i> Cancelar
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="dash-inline-form" v-if="isRescheduling">
-                        <input type="datetime-local" class="form-control" v-model="newDate" v-bind:min="minDateTime" />
-                        <div class="dash-inline-form__actions">
-                            <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="submitReschedule" v-bind:disabled="isSubmitting || !newDate">
-                                Solicitar reagendamento
-                            </button>
-                            <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="closeReschedule" v-bind:disabled="isSubmitting">
-                                Voltar
-                            </button>
+                        <div class="dash-inline-form" v-if="reschedulingId === appointment.id">
+                            <input type="date" class="form-control" v-model="rescheduleDay" v-bind:min="todayStr" v-bind:max="maxDateStr" v-on:change="loadRescheduleSlots(appointment)" />
+                            <div v-if="rescheduleDay" class="slot-section">
+                                <p v-if="isLoadingSlots" class="dash-empty">Carregando horários...</p>
+                                <p v-else-if="rescheduleSlots.length === 0" class="dash-empty">Sem horários livres neste dia.</p>
+                                <div v-else class="slot-grid">
+                                    <button type="button" class="slot-btn" v-for="slot in rescheduleSlots" v-bind:key="slot"
+                                            v-bind:class="{ 'slot-btn--active': rescheduleSlot === slot }"
+                                            v-on:click="rescheduleSlot = slot">
+                                        {{ slotLabel(slot) }}
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="dash-inline-form__actions">
+                                <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="submitReschedule(appointment)" v-bind:disabled="isSubmitting || !rescheduleSlot">
+                                    Solicitar reagendamento
+                                </button>
+                                <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="closeReschedule" v-bind:disabled="isSubmitting">
+                                    Voltar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="dash-inline-form" v-if="cancelingId === appointment.id">
+                            <p class="dash-empty" style="margin:0 0 8px;">Tem certeza que deseja cancelar esta consulta?</p>
+                            <div class="dash-inline-form__actions">
+                                <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="confirmCancel(appointment)" v-bind:disabled="isSubmitting">
+                                    Sim, cancelar
+                                </button>
+                                <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="cancelingId = null" v-bind:disabled="isSubmitting">
+                                    Voltar
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -144,11 +173,11 @@
                             <span>Especialidades disponíveis</span>
                             <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
                         </a>
-                        <span class="dash-quicklist__item dash-quicklist__item--disabled">
+                        <a class="dash-quicklist__item" v-bind:href="reportsUrl">
                             <i class="ri-file-text-line"></i>
                             <span>Meus relatórios</span>
-                            <span class="dash-quicklist__soon">Em breve</span>
-                        </span>
+                            <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
+                        </a>
                     </div>
                 </div>
 
@@ -169,6 +198,7 @@
     </main>
 </div>
 
+<script src="~/js/notifications.js" asp-append-version="true"></script>
 <script>
     const { createApp } = Vue;
 
@@ -179,14 +209,19 @@
                 loginUrl: '@loginUrl',
                 profileUrl: '@profileUrl',
                 scheduleUrl: '@scheduleUrl',
+                reportsUrl: '@reportsUrl',
                 upcomingApiEndpoint: '@upcomingApiEndpoint',
                 historyApiEndpoint: '@historyApiEndpoint',
                 doctorsApiEndpoint: '@doctorsApiEndpoint',
                 meApiEndpoint: '@meApiEndpoint',
                 appointmentsApiEndpoint: '@appointmentsApiEndpoint',
-                isRescheduling: false,
                 isSubmitting: false,
-                newDate: '',
+                reschedulingId: null,
+                cancelingId: null,
+                rescheduleDay: '',
+                rescheduleSlots: [],
+                rescheduleSlot: '',
+                isLoadingSlots: false,
                 userName: '',
                 profilePictureUrl: '',
                 upcoming: [],
@@ -195,6 +230,7 @@
                 isLoadingUpcoming: true,
                 isLoadingHistory: true,
                 statusLabels: {
+                    PendingRecepcionistReview: 'Em análise pela recepção',
                     PendingDoctorApproval: 'Aguardando aprovação',
                     RescheduleRequested: 'Reagendamento solicitado',
                     Confirmed: 'Confirmada',
@@ -222,10 +258,13 @@
             nextAppointment() {
                 return this.upcoming.length > 0 ? this.upcoming[0] : null;
             },
-            minDateTime() {
-                const now = new Date();
-                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-                return now.toISOString().slice(0, 16);
+            todayStr() {
+                return this.toDateInput(new Date());
+            },
+            maxDateStr() {
+                const limit = new Date();
+                limit.setDate(limit.getDate() + 90);
+                return this.toDateInput(limit);
             }
         },
         methods: {
@@ -286,27 +325,60 @@
                     this.isLoadingHistory = false;
                 }
             },
-            canReschedule(appointment) {
-                return ['Confirmed', 'PendingDoctorApproval'].includes(appointment.status);
+            toDateInput(date) {
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${date.getFullYear()}-${month}-${day}`;
             },
-            startReschedule() {
-                this.isRescheduling = true;
-                this.newDate = '';
+            slotLabel(iso) {
+                return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            },
+            canReschedule(appointment) {
+                return ['Confirmed', 'PendingDoctorApproval', 'PendingRecepcionistReview'].includes(appointment.status);
+            },
+            canCancel(appointment) {
+                return ['Confirmed', 'PendingDoctorApproval', 'PendingRecepcionistReview', 'RescheduleRequested'].includes(appointment.status);
+            },
+            startReschedule(appointment) {
+                this.reschedulingId = appointment.id;
+                this.cancelingId = null;
+                this.rescheduleDay = '';
+                this.rescheduleSlots = [];
+                this.rescheduleSlot = '';
             },
             closeReschedule() {
-                this.isRescheduling = false;
-                this.newDate = '';
+                this.reschedulingId = null;
+                this.rescheduleDay = '';
+                this.rescheduleSlots = [];
+                this.rescheduleSlot = '';
             },
-            async submitReschedule() {
+            async loadRescheduleSlots(appointment) {
+                this.rescheduleSlot = '';
+                this.rescheduleSlots = [];
+                if (!this.rescheduleDay) return;
+
                 const auth = this.getAuth();
-                const appointment = this.nextAppointment;
-                if (!appointment || !this.newDate) return;
+                this.isLoadingSlots = true;
+                try {
+                    const response = await axios.get(
+                        this.doctorsApiEndpoint + '/' + appointment.doctorId + '/slots?date=' + this.rescheduleDay,
+                        this.authHeaders(auth.accessToken));
+                    this.rescheduleSlots = response.data.map(s => s.startUtc);
+                } catch (error) {
+                    this.$toast.error('Não foi possível carregar os horários.');
+                } finally {
+                    this.isLoadingSlots = false;
+                }
+            },
+            async submitReschedule(appointment) {
+                const auth = this.getAuth();
+                if (!this.rescheduleSlot) return;
 
                 this.isSubmitting = true;
                 try {
                     await axios.patch(
                         this.appointmentsApiEndpoint + '/' + appointment.id + '/reschedule',
-                        { newDate: new Date(this.newDate).toISOString() },
+                        { newDate: this.rescheduleSlot },
                         this.authHeaders(auth.accessToken)
                     );
                     this.closeReschedule();
@@ -314,6 +386,25 @@
                     await this.loadUpcoming(auth.accessToken);
                 } catch (error) {
                     this.$toast.error(error.response?.data?.message || 'Não foi possível solicitar o reagendamento.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            startCancel(appointment) {
+                this.cancelingId = appointment.id;
+                this.closeReschedule();
+            },
+            async confirmCancel(appointment) {
+                const auth = this.getAuth();
+
+                this.isSubmitting = true;
+                try {
+                    await axios.delete(this.appointmentsApiEndpoint + '/' + appointment.id, this.authHeaders(auth.accessToken));
+                    this.cancelingId = null;
+                    this.$toast.success('Consulta cancelada.');
+                    await Promise.all([this.loadUpcoming(auth.accessToken), this.loadHistory(auth.accessToken)]);
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível cancelar a consulta.');
                 } finally {
                     this.isSubmitting = false;
                 }

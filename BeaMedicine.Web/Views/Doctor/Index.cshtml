@@ -9,6 +9,7 @@
     var appointmentsApiEndpoint = "https://localhost:7001/api/doctor/appointments";
     var patientsApiEndpoint = "https://localhost:7001/api/doctor/patients";
     var meApiEndpoint = "https://localhost:7001/api/doctor/me";
+    var agendaApiEndpoint = "https://localhost:7001/api/doctor/agenda";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -59,6 +60,23 @@
 
         <div class="dash-secondary">
             <div>
+                <p class="dash-card__label">Agenda do dia</p>
+
+                <div class="dash-card" style="margin-bottom:24px;">
+                    <input type="date" class="form-control" style="max-width:200px;margin-bottom:12px;" v-model="agendaDay" v-on:change="loadAgenda" />
+
+                    <p v-if="isLoadingAgenda" class="dash-empty">Carregando...</p>
+                    <p v-else-if="agendaSlots.length === 0" class="dash-empty">Sem horários de atendimento neste dia.</p>
+                    <div v-else>
+                        <div class="agenda-row" v-bind:class="{ 'agenda-row--free': slot.status === 'Free' }" v-for="slot in agendaSlots" v-bind:key="slot.startUtc">
+                            <span class="agenda-row__time">{{ slotTime(slot.startUtc) }}</span>
+                            <span class="agenda-row__body">{{ slotText(slot) }}</span>
+                            <span v-if="slot.checkedIn" class="badge-status badge-status--completed">Presente</span>
+                            <span v-if="slot.status === 'Booked'" class="badge-status" v-bind:class="statusClass(slot.appointmentStatus)">{{ statusLabel(slot.appointmentStatus) }}</span>
+                        </div>
+                    </div>
+                </div>
+
                 <p class="dash-card__label">Próximas consultas confirmadas</p>
 
                 <div v-if="isLoading" class="dash-empty">Carregando...</div>
@@ -83,6 +101,7 @@
                             <span class="badge-status" v-bind:class="statusClass(appointment.status)">
                                 {{ statusLabel(appointment.status) }}
                             </span>
+                            <span v-if="appointment.checkedInAtUtc" class="badge-status badge-status--completed">Paciente presente</span>
                             <button v-if="finalizingId !== appointment.id" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startFinalize(appointment.id)">
                                 <i class="ri-check-double-line"></i> Finalizar
                             </button>
@@ -122,6 +141,7 @@
                             <p class="dash-history__desc">{{ patientName(appointment) }}</p>
                             <p class="dash-history__date">{{ weekdayTime(appointment.appointmentDate) }}</p>
                             <p v-if="appointment.status === 'Cancelled' && appointment.cancellationReason" class="dash-history__date">Motivo: {{ appointment.cancellationReason }}</p>
+                            <p v-if="appointment.status === 'Completed' && appointment.observations" class="dash-history__date">Observações: {{ appointment.observations }}</p>
                         </div>
                     </div>
                     <span class="badge-status" v-bind:class="statusClass(appointment.status)">
@@ -157,6 +177,7 @@
     </main>
 </div>
 
+<script src="~/js/notifications.js" asp-append-version="true"></script>
 <script>
     const { createApp } = Vue;
 
@@ -170,6 +191,10 @@
                 appointmentsApiEndpoint: '@appointmentsApiEndpoint',
                 patientsApiEndpoint: '@patientsApiEndpoint',
                 meApiEndpoint: '@meApiEndpoint',
+                agendaApiEndpoint: '@agendaApiEndpoint',
+                agendaDay: '',
+                agendaSlots: [],
+                isLoadingAgenda: false,
                 profilePictureUrl: '',
                 userName: '',
                 appointments: [],
@@ -179,6 +204,7 @@
                 finalizingId: null,
                 observationsText: '',
                 statusLabels: {
+                    PendingRecepcionistReview: 'Em análise pela recepção',
                     PendingDoctorApproval: 'Aguardando aprovação',
                     RescheduleRequested: 'Reagendamento solicitado',
                     Confirmed: 'Confirmada',
@@ -207,9 +233,10 @@
                 return this.appointments.filter(a => ['PendingDoctorApproval', 'RescheduleRequested'].includes(a.status)).length;
             },
             upcomingConfirmed() {
-                const now = new Date();
+                const startOfToday = new Date();
+                startOfToday.setHours(0, 0, 0, 0);
                 return this.appointments
-                    .filter(a => a.status === 'Confirmed' && new Date(a.appointmentDate) >= now)
+                    .filter(a => a.status === 'Confirmed' && new Date(a.appointmentDate) >= startOfToday)
                     .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
             },
             history() {
@@ -225,6 +252,33 @@
             },
             authHeaders(token) {
                 return { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
+            },
+            toDateInput(date) {
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${date.getFullYear()}-${month}-${day}`;
+            },
+            slotTime(iso) {
+                return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            },
+            slotText(slot) {
+                if (slot.status === 'Booked') return this.patientName({ patientId: slot.patientId });
+                if (slot.status === 'Blocked') return 'Bloqueado · ' + slot.blockReason;
+                if (slot.status === 'Free') return 'Livre';
+                return 'Indisponível';
+            },
+            async loadAgenda() {
+                if (!this.agendaDay) return;
+                const auth = this.getAuth();
+                this.isLoadingAgenda = true;
+                try {
+                    const response = await axios.get(this.agendaApiEndpoint + '?date=' + this.agendaDay, this.authHeaders(auth.accessToken));
+                    this.agendaSlots = response.data;
+                } catch (error) {
+                    this.$toast.error('Não foi possível carregar a agenda.');
+                } finally {
+                    this.isLoadingAgenda = false;
+                }
             },
             patientName(appointment) {
                 const patient = this.patients[appointment.patientId];
@@ -316,6 +370,9 @@
             this.loadProfile(auth.accessToken);
             await this.loadAppointments(auth.accessToken);
             await this.loadPatients(auth.accessToken);
+
+            this.agendaDay = this.toDateInput(new Date());
+            await this.loadAgenda();
         }
     }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-doctor');
 </script>

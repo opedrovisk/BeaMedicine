@@ -1,0 +1,152 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Meus relatórios";
+
+    var loginUrl = Url.Action("Index", "Login") ?? "/login";
+    var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var dashboardUrl = Url.Action("Index", "Patient") ?? "/patient";
+    var profileUrl = Url.Action("Profile", "Patient") ?? "/patient/profile";
+    var reportsApiEndpoint = "https://localhost:7001/api/patient/reports";
+    var doctorsApiEndpoint = "https://localhost:7001/api/patient/doctors";
+}
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-toast-notification@3/dist/theme-sugar.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" />
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-toast-notification@3"></script>
+
+<div id="app-reports" v-cloak>
+
+    <nav class="dash-nav">
+        <a class="dash-nav__logo" v-bind:href="homeUrl">
+            <img src="~/images/extendsystemlogo.png" alt="BeaMedicine" />
+        </a>
+        <ul class="dash-nav__links">
+            <li><a v-bind:href="dashboardUrl"><i class="ri-home-5-line"></i> Início</a></li>
+            <li><a v-bind:href="dashboardUrl + '#historico'"><i class="ri-history-line"></i> Minhas consultas</a></li>
+            <li><a href="#" class="active"><i class="ri-file-text-line"></i> Relatórios</a></li>
+            <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
+        </ul>
+        <div class="dash-nav__user">
+            <div class="dash-nav__avatar">
+                <span>{{ initials }}</span>
+            </div>
+            <button type="button" class="dash-nav__logout" v-on:click="logout">
+                <i class="ri-logout-box-r-line"></i> Sair
+            </button>
+        </div>
+    </nav>
+
+    <main class="dash-main">
+        <a class="profile-back" v-bind:href="dashboardUrl">
+            <i class="ri-arrow-left-line"></i> Voltar ao painel
+        </a>
+
+        <div class="dash-hero">
+            <div>
+                <p class="dash-greeting__name">Meus relatórios</p>
+                <p class="dash-greeting__sub">Registros das consultas liberados pela clínica.</p>
+            </div>
+        </div>
+
+        <div v-if="isLoading" class="dash-empty">Carregando...</div>
+
+        <div v-else-if="reports.length === 0" class="dash-empty-block">
+            <span class="dash-card__icon"><i class="ri-file-text-line"></i></span>
+            <p class="dash-empty-block__title">Nenhum relatório disponível</p>
+            <p class="dash-empty-block__sub">Quando a recepção liberar o relatório de uma consulta, ele aparece aqui.</p>
+        </div>
+
+        <div v-else>
+            <div class="dash-card report-card" v-for="report in reports" v-bind:key="report.id" style="margin-bottom:16px;">
+                <p class="dash-card__label">{{ fullDate(report.appointmentDate) }}</p>
+                <p class="dash-ticket__title">{{ doctorLabel(report) }}</p>
+                <p class="dash-ticket__meta">{{ report.description }}</p>
+                <p style="white-space:pre-wrap;margin:14px 0;color:var(--text-dark);font-size:14px;">{{ report.observations }}</p>
+                <p class="dash-ticket__meta">Liberado em {{ fullDate(report.reportReleasedAtUtc) }}</p>
+                <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" style="margin-top:10px;" v-on:click="print">
+                    <i class="ri-printer-line"></i> Imprimir
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="~/js/notifications.js" asp-append-version="true"></script>
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                homeUrl: '@homeUrl',
+                loginUrl: '@loginUrl',
+                dashboardUrl: '@dashboardUrl',
+                profileUrl: '@profileUrl',
+                reportsApiEndpoint: '@reportsApiEndpoint',
+                doctorsApiEndpoint: '@doctorsApiEndpoint',
+                userName: '',
+                reports: [],
+                doctors: {},
+                isLoading: true
+            };
+        },
+        computed: {
+            initials() {
+                const parts = (this.userName || 'P').trim().split(' ');
+                const first = parts[0]?.[0] || '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+                return (first + last).toUpperCase();
+            }
+        },
+        methods: {
+            getAuth() {
+                const raw = localStorage.getItem('beaMedicine.auth') || sessionStorage.getItem('beaMedicine.auth');
+                return raw ? JSON.parse(raw) : null;
+            },
+            authHeaders(token) {
+                return { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
+            },
+            fullDate(value) {
+                return new Date(value).toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' });
+            },
+            doctorLabel(report) {
+                const doctor = this.doctors[report.doctorId];
+                return doctor ? doctor.name : 'Consulta';
+            },
+            print() {
+                window.print();
+            },
+            logout() {
+                localStorage.removeItem('beaMedicine.auth');
+                sessionStorage.removeItem('beaMedicine.auth');
+                window.location.href = this.loginUrl;
+            }
+        },
+        async mounted() {
+            const auth = this.getAuth();
+            if (!auth || !auth.accessToken) {
+                window.location.href = this.loginUrl;
+                return;
+            }
+
+            this.userName = auth.user?.name || auth.user?.userName || '';
+
+            try {
+                const doctorsResponse = await axios.get(this.doctorsApiEndpoint, this.authHeaders(auth.accessToken));
+                this.doctors = Object.fromEntries(doctorsResponse.data.map(d => [d.id, d]));
+
+                const response = await axios.get(this.reportsApiEndpoint, this.authHeaders(auth.accessToken));
+                this.reports = response.data;
+            } catch (error) {
+                this.$toast.error('Não foi possível carregar os relatórios.');
+            } finally {
+                this.isLoading = false;
+            }
+        }
+    }).use(VueToast.ToastPlugin, { position: 'top-right' }).mount('#app-reports');
+</script>

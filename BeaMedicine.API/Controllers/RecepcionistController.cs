@@ -1,5 +1,7 @@
-﻿using BeaMedicine.Domain.Entities;
+﻿using BeaMedicine.API.Services;
+using BeaMedicine.Domain.Entities;
 using BeaMedicine.Domain.Enums;
+using BeaMedicine.Domain.Internal;
 using BeaMedicine.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,10 +16,14 @@ namespace BeaMedicine.API.Controllers
     public class RecepcionistController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly AvailabilityService _availability;
+        private readonly AppointmentNotifier _notifier;
 
-        public RecepcionistController(AppDbContext context)
+        public RecepcionistController(AppDbContext context, AvailabilityService availability, AppointmentNotifier notifier)
         {
             _context = context;
+            _availability = availability;
+            _notifier = notifier;
         }
 
         // GET api/recepcionist/appointments/pending
@@ -25,7 +31,8 @@ namespace BeaMedicine.API.Controllers
         public async Task<IActionResult> GetPending()
         {
             var appointments = await _context.Appointments
-                .Where(a => a.Status == AppointmentStatus.PendingDoctorApproval
+                .Where(a => a.Status == AppointmentStatus.PendingRecepcionistReview
+                         || a.Status == AppointmentStatus.PendingDoctorApproval
                          || a.Status == AppointmentStatus.RescheduleRequested)
                 .OrderBy(a => a.AppointmentDate)
                 .Select(a => new
@@ -36,7 +43,10 @@ namespace BeaMedicine.API.Controllers
                     a.AppointmentDate,
                     a.Description,
                     Status = a.Status.ToString(),
-                    a.CancellationReason
+                    a.CancellationReason,
+                    a.Observations,
+                    a.CheckedInAtUtc,
+                    a.ReportReleasedAtUtc
                 })
                 .ToListAsync();
 
@@ -57,11 +67,34 @@ namespace BeaMedicine.API.Controllers
                     a.AppointmentDate,
                     a.Description,
                     Status = a.Status.ToString(),
-                    a.CancellationReason
+                    a.CancellationReason,
+                    a.Observations,
+                    a.CheckedInAtUtc,
+                    a.ReportReleasedAtUtc
                 })
                 .ToListAsync();
 
             return Ok(appointments);
+        }
+
+        // PATCH api/recepcionist/appointments/{id}/approve
+        [HttpPatch("appointments/{id:guid}/approve")]
+        public async Task<IActionResult> ApproveAppointment(Guid id)
+        {
+            var appointment = await _context.Appointments.FindAsync(id);
+
+            if (appointment is null)
+                return NotFound(new { message = "Consulta não encontrada." });
+
+            if (appointment.Status != AppointmentStatus.PendingRecepcionistReview)
+                return BadRequest(new { message = "Apenas solicitações em análise podem ser encaminhadas." });
+
+            appointment.ApproveByRecepcionist();
+            await _context.SaveChangesAsync();
+
+            await _notifier.ApprovedByReceptionAsync(appointment);
+
+            return Ok(new { message = "Solicitação encaminhada à médica." });
         }
 
         // PATCH api/recepcionist/appointments/{id}/confirm
@@ -79,6 +112,8 @@ namespace BeaMedicine.API.Controllers
 
             appointment.Confirm();
             await _context.SaveChangesAsync();
+
+            await _notifier.ConfirmedAsync(appointment);
 
             return Ok(new { message = "Consulta confirmada com sucesso." });
         }
@@ -104,6 +139,8 @@ namespace BeaMedicine.API.Controllers
             appointment.Cancel(reason);
             await _context.SaveChangesAsync();
 
+            await _notifier.CancelledAsync(appointment, "Recepcionist", reason);
+
             return Ok(new { message = "Consulta cancelada.", reason });
         }
 
@@ -119,10 +156,249 @@ namespace BeaMedicine.API.Controllers
             if (appointment.Status != AppointmentStatus.Confirmed)
                 return BadRequest(new { message = "Apenas consultas confirmadas podem ser marcadas como falta." });
 
+            if (appointment.CheckedInAtUtc.HasValue)
+                return BadRequest(new { message = "A presença desta paciente já foi confirmada." });
+
             appointment.MarkNoShow();
             await _context.SaveChangesAsync();
 
+            await _notifier.NoShowAsync(appointment);
+
             return Ok(new { message = "Falta registrada." });
+        }
+
+        // PATCH api/recepcionist/appointments/{id}/checkin
+        [HttpPatch("appointments/{id:guid}/checkin")]
+        public async Task<IActionResult> CheckIn(Guid id)
+        {
+            var appointment = await _context.Appointments.FindAsync(id);
+
+            if (appointment is null)
+                return NotFound(new { message = "Consulta não encontrada." });
+
+            if (appointment.Status != AppointmentStatus.Confirmed)
+                return BadRequest(new { message = "Apenas consultas confirmadas aceitam confirmação de presença." });
+
+            if (appointment.CheckedInAtUtc.HasValue)
+                return BadRequest(new { message = "A presença já foi confirmada." });
+
+            var appointmentDay = DateOnly.FromDateTime(ClinicTime.ToLocal(appointment.AppointmentDate));
+            if (appointmentDay != ClinicTime.TodayLocal())
+                return BadRequest(new { message = "A presença só pode ser confirmada no dia da consulta." });
+
+            appointment.CheckIn();
+            await _context.SaveChangesAsync();
+
+            await _notifier.CheckedInAsync(appointment);
+
+            return Ok(new { message = "Presença confirmada." });
+        }
+
+        // PATCH api/recepcionist/appointments/{id}/release-report
+        [HttpPatch("appointments/{id:guid}/release-report")]
+        public async Task<IActionResult> ReleaseReport(Guid id)
+        {
+            var appointment = await _context.Appointments.FindAsync(id);
+
+            if (appointment is null)
+                return NotFound(new { message = "Consulta não encontrada." });
+
+            if (appointment.Status != AppointmentStatus.Completed)
+                return BadRequest(new { message = "O relatório só pode ser liberado para consultas finalizadas." });
+
+            if (string.IsNullOrWhiteSpace(appointment.Observations))
+                return BadRequest(new { message = "A médica não registrou observações nesta consulta." });
+
+            if (appointment.ReportReleasedAtUtc.HasValue)
+                return BadRequest(new { message = "O relatório já foi liberado." });
+
+            appointment.ReleaseReport();
+            await _context.SaveChangesAsync();
+
+            await _notifier.ReportReleasedAsync(appointment);
+
+            return Ok(new { message = "Relatório liberado para a paciente." });
+        }
+
+        // POST api/recepcionist/appointments
+        [HttpPost("appointments")]
+        public async Task<IActionResult> ScheduleForPatient([FromBody] ScheduleForPatientRequest request)
+        {
+            var patientExists = await _context.Patients.AnyAsync(p => p.Id == request.PatientId);
+            if (!patientExists)
+                return NotFound(new { message = "Paciente não encontrada." });
+
+            var doctorExists = await _context.Doctors.AnyAsync(d => d.Id == request.DoctorId);
+            if (!doctorExists)
+                return NotFound(new { message = "Médica não encontrada." });
+
+            var startUtc = ClinicTime.EnsureUtc(request.AppointmentDate);
+
+            var slotError = await _availability.ValidateAsync(request.DoctorId, startUtc, forStaff: true);
+            if (slotError is not null)
+                return BadRequest(new { message = slotError });
+
+            var description = string.IsNullOrWhiteSpace(request.Description)
+                ? "Consulta agendada pela recepção"
+                : request.Description.Trim();
+
+            if (description.Length > 500)
+                return BadRequest(new { message = "A descrição deve ter no máximo 500 caracteres." });
+
+            var appointment = new Appointment(request.PatientId, request.DoctorId, startUtc, description);
+            appointment.ApproveByRecepcionist();
+
+            _context.Appointments.Add(appointment);
+            await _context.SaveChangesAsync();
+
+            await _notifier.ScheduledByReceptionAsync(appointment);
+
+            return Ok(new { id = appointment.Id });
+        }
+
+        // GET api/recepcionist/doctors/{doctorId}/agenda?date=yyyy-MM-dd
+        [HttpGet("doctors/{doctorId:guid}/agenda")]
+        public async Task<IActionResult> GetAgenda(Guid doctorId, [FromQuery] string date)
+        {
+            if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", out var day))
+                return BadRequest(new { message = "Data inválida." });
+
+            var slots = await _availability.GetDayAsync(doctorId, day, forStaff: true);
+
+            return Ok(slots);
+        }
+
+        // GET api/recepcionist/doctors/{doctorId}/schedule
+        [HttpGet("doctors/{doctorId:guid}/schedule")]
+        public async Task<IActionResult> GetSchedule(Guid doctorId)
+        {
+            var entries = await _context.DoctorSchedules
+                .Where(s => s.DoctorId == doctorId)
+                .OrderBy(s => s.DayOfWeek).ThenBy(s => s.StartTime)
+                .ToListAsync();
+
+            return Ok(entries.Select(s => new
+            {
+                dayOfWeek = (int)s.DayOfWeek,
+                startTime = s.StartTime.ToString(@"hh\:mm"),
+                endTime = s.EndTime.ToString(@"hh\:mm")
+            }));
+        }
+
+        // PUT api/recepcionist/doctors/{doctorId}/schedule
+        [HttpPut("doctors/{doctorId:guid}/schedule")]
+        public async Task<IActionResult> UpdateSchedule(Guid doctorId, [FromBody] List<ScheduleEntryRequest> entries)
+        {
+            var doctorExists = await _context.Doctors.AnyAsync(d => d.Id == doctorId);
+            if (!doctorExists)
+                return NotFound(new { message = "Médica não encontrada." });
+
+            var parsed = new List<DoctorSchedule>();
+
+            foreach (var entry in entries ?? new List<ScheduleEntryRequest>())
+            {
+                if (entry.DayOfWeek < 0 || entry.DayOfWeek > 6)
+                    return BadRequest(new { message = "Dia da semana inválido." });
+
+                if (!TimeSpan.TryParseExact(entry.StartTime, @"hh\:mm", null, out var start)
+                    || !TimeSpan.TryParseExact(entry.EndTime, @"hh\:mm", null, out var end))
+                    return BadRequest(new { message = "Use o formato HH:mm nos horários." });
+
+                if (end <= start)
+                    return BadRequest(new { message = "O horário final deve ser depois do inicial." });
+
+                parsed.Add(new DoctorSchedule(doctorId, (DayOfWeek)entry.DayOfWeek, start, end));
+            }
+
+            foreach (var group in parsed.GroupBy(p => p.DayOfWeek))
+            {
+                var ordered = group.OrderBy(p => p.StartTime).ToList();
+                for (var i = 1; i < ordered.Count; i++)
+                {
+                    if (ordered[i].StartTime < ordered[i - 1].EndTime)
+                        return BadRequest(new { message = "Há faixas de horário sobrepostas no mesmo dia." });
+                }
+            }
+
+            var existing = await _context.DoctorSchedules.Where(s => s.DoctorId == doctorId).ToListAsync();
+            _context.DoctorSchedules.RemoveRange(existing);
+            _context.DoctorSchedules.AddRange(parsed);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        // GET api/recepcionist/doctors/{doctorId}/blocks
+        [HttpGet("doctors/{doctorId:guid}/blocks")]
+        public async Task<IActionResult> GetBlocks(Guid doctorId)
+        {
+            var now = DateTime.UtcNow;
+
+            var blocks = await _context.ScheduleBlocks
+                .Where(b => b.DoctorId == doctorId && b.EndUtc >= now)
+                .OrderBy(b => b.StartUtc)
+                .Select(b => new { b.Id, b.StartUtc, b.EndUtc, b.Reason })
+                .ToListAsync();
+
+            return Ok(blocks);
+        }
+
+        // POST api/recepcionist/doctors/{doctorId}/blocks
+        [HttpPost("doctors/{doctorId:guid}/blocks")]
+        public async Task<IActionResult> CreateBlock(Guid doctorId, [FromBody] CreateBlockRequest request)
+        {
+            var doctorExists = await _context.Doctors.AnyAsync(d => d.Id == doctorId);
+            if (!doctorExists)
+                return NotFound(new { message = "Médica não encontrada." });
+
+            var start = ClinicTime.EnsureUtc(request.StartUtc);
+            var end = ClinicTime.EnsureUtc(request.EndUtc);
+
+            if (end <= start)
+                return BadRequest(new { message = "O fim do bloqueio deve ser depois do início." });
+
+            if (end <= DateTime.UtcNow)
+                return BadRequest(new { message = "O bloqueio precisa estar no futuro." });
+
+            var reason = request.Reason?.Trim();
+            if (string.IsNullOrWhiteSpace(reason))
+                return BadRequest(new { message = "Informe o motivo do bloqueio." });
+            if (reason.Length > 200)
+                return BadRequest(new { message = "O motivo deve ter no máximo 200 caracteres." });
+
+            var candidates = await _context.Appointments
+                .Where(a => a.DoctorId == doctorId && a.AppointmentDate < end && a.AppointmentDate >= start.AddMinutes(-BeaMedicineConstants.DefaultSlotIntervalMinutes))
+                .ToListAsync();
+
+            var conflicts = candidates.Count(a =>
+                (a.Status == AppointmentStatus.PendingRecepcionistReview
+                 || a.Status == AppointmentStatus.PendingDoctorApproval
+                 || a.Status == AppointmentStatus.RescheduleRequested
+                 || a.Status == AppointmentStatus.Confirmed)
+                && a.AppointmentDate.AddMinutes(BeaMedicineConstants.DefaultSlotIntervalMinutes) > start);
+
+            if (conflicts > 0)
+                return BadRequest(new { message = $"Existem {conflicts} consulta(s) ativas nesse período. Cancele ou reagende antes de bloquear." });
+
+            var block = new ScheduleBlock(doctorId, start, end, reason);
+            _context.ScheduleBlocks.Add(block);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { block.Id, block.StartUtc, block.EndUtc, block.Reason });
+        }
+
+        // DELETE api/recepcionist/blocks/{id}
+        [HttpDelete("blocks/{id:guid}")]
+        public async Task<IActionResult> DeleteBlock(Guid id)
+        {
+            var block = await _context.ScheduleBlocks.FindAsync(id);
+            if (block is null)
+                return NotFound(new { message = "Bloqueio não encontrado." });
+
+            _context.ScheduleBlocks.Remove(block);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
         }
 
         // GET api/recepcionist/doctors
@@ -216,4 +492,10 @@ namespace BeaMedicine.API.Controllers
     }
 
     public record CancelRequest(string Reason);
+
+    public record ScheduleForPatientRequest(Guid PatientId, Guid DoctorId, DateTime AppointmentDate, string? Description);
+
+    public record ScheduleEntryRequest(int DayOfWeek, string StartTime, string EndTime);
+
+    public record CreateBlockRequest(DateTime StartUtc, DateTime EndUtc, string Reason);
 }

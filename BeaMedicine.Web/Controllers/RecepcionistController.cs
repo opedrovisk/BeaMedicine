@@ -23,6 +23,12 @@ namespace BeaMedicine.Web.Controllers
         }
 
         [HttpGet]
+        public IActionResult Agenda()
+        {
+            return View();
+        }
+
+        [HttpGet]
         public IActionResult Profile()
         {
             return View();

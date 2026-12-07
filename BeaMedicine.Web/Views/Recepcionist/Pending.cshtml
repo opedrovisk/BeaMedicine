@@ -4,6 +4,7 @@
 
     var loginUrl = Url.Action("Index", "Login") ?? "/login";
     var homeUrl = Url.Action("Index", "Home") ?? "/";
+    var agendaUrl = Url.Action("Agenda", "Recepcionist") ?? "/recepcionist/agenda";
     var indexUrl = Url.Action("Index", "Recepcionist") ?? "/recepcionist";
     var doctorsUrl = Url.Action("Doctors", "Recepcionist") ?? "/recepcionist/doctors";
     var profileUrl = Url.Action("Profile", "Recepcionist") ?? "/recepcionist/profile";
@@ -36,6 +37,7 @@
                     <span v-if="pending.length > 0" class="dash-nav__badge">{{ pending.length }}</span>
                 </a>
             </li>
+            <li><a v-bind:href="agendaUrl"><i class="ri-calendar-2-line"></i> Agenda</a></li>
             <li><a v-bind:href="doctorsUrl"><i class="ri-stethoscope-line"></i> Médicas</a></li>
             <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
@@ -69,12 +71,17 @@
             <div>
                 <p class="dash-ticket__title">{{ patientName(appointment) }} · {{ doctorName(appointment) }}</p>
                 <span v-if="appointment.status === 'RescheduleRequested'" class="badge-status badge-status--reschedulerequested">Reagendamento solicitado</span>
+                <span v-else-if="appointment.status === 'PendingRecepcionistReview'" class="badge-status badge-status--pendingrecepcionistreview">Em análise pela recepção</span>
+                <span v-else class="badge-status badge-status--pendingdoctorapproval">Aguardando a médica</span>
                 <p class="dash-ticket__meta">{{ weekdayDate(appointment.appointmentDate) }}</p>
                 <p v-if="appointment.description" class="dash-ticket__meta" style="margin-top:2px;">{{ appointment.description }}</p>
             </div>
 
             <div class="dash-pending-item__actions" v-if="rejectingId !== appointment.id">
-                <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="confirmAppointment(appointment.id)" v-bind:disabled="isSubmitting">
+                <button v-if="appointment.status === 'PendingRecepcionistReview'" type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="approveAppointment(appointment)" v-bind:disabled="isSubmitting">
+                    <i class="ri-send-plane-line"></i> Encaminhar à médica
+                </button>
+                <button v-else type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="confirmAppointment(appointment.id)" v-bind:disabled="isSubmitting">
                     <i class="ri-check-line"></i> Confirmar
                 </button>
                 <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startReject(appointment.id)" v-bind:disabled="isSubmitting">
@@ -97,6 +104,7 @@
     </main>
 </div>
 
+<script src="~/js/notifications.js" asp-append-version="true"></script>
 <script>
     const { createApp } = Vue;
 
@@ -104,6 +112,7 @@
         data() {
             return {
                 homeUrl: '@homeUrl',
+                agendaUrl: '@agendaUrl',
                 loginUrl: '@loginUrl',
                 indexUrl: '@indexUrl',
                 doctorsUrl: '@doctorsUrl',
@@ -174,6 +183,19 @@
                     this.$toast.error('Não foi possível carregar as consultas pendentes.');
                 } finally {
                     this.isLoading = false;
+                }
+            },
+            async approveAppointment(appointment) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(this.actionApiEndpoint + '/' + appointment.id + '/approve', {}, this.authHeaders(auth.accessToken));
+                    appointment.status = 'PendingDoctorApproval';
+                    this.$toast.success('Solicitação encaminhada à médica.');
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível encaminhar a solicitação.');
+                } finally {
+                    this.isSubmitting = false;
                 }
             },
             async confirmAppointment(id) {

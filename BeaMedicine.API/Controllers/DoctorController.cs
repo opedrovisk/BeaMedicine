@@ -1,4 +1,5 @@
-﻿using BeaMedicine.Domain.Entities;
+﻿using BeaMedicine.API.Services;
+using BeaMedicine.Domain.Entities;
 using BeaMedicine.Domain.Enums;
 using BeaMedicine.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
@@ -19,11 +20,39 @@ namespace BeaMedicine.API.Controllers
 
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _environment;
+        private readonly AvailabilityService _availability;
+        private readonly AppointmentNotifier _notifier;
 
-        public DoctorController(AppDbContext context, IWebHostEnvironment environment)
+        public DoctorController(
+            AppDbContext context,
+            IWebHostEnvironment environment,
+            AvailabilityService availability,
+            AppointmentNotifier notifier)
         {
             _context = context;
             _environment = environment;
+            _availability = availability;
+            _notifier = notifier;
+        }
+
+        // GET api/doctor/agenda?date=yyyy-MM-dd
+        [HttpGet("agenda")]
+        public async Task<IActionResult> GetAgenda([FromQuery] string date)
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .FirstOrDefaultAsync(d => d.IdentityUserId == identityUserId);
+
+            if (doctor is null) return NotFound(new { message = "Médico não encontrado." });
+
+            if (!DateOnly.TryParseExact(date, "yyyy-MM-dd", out var day))
+                return BadRequest(new { message = "Data inválida." });
+
+            var slots = await _availability.GetDayAsync(doctor.Id, day, forStaff: true);
+
+            return Ok(slots);
         }
 
         [HttpGet("appointments")]
@@ -47,7 +76,9 @@ namespace BeaMedicine.API.Controllers
                     a.AppointmentDate,
                     a.Description,
                     Status = a.Status.ToString(),
-                    a.CancellationReason
+                    a.CancellationReason,
+                    a.Observations,
+                    a.CheckedInAtUtc
                 })
                 .ToListAsync();
 
@@ -77,7 +108,9 @@ namespace BeaMedicine.API.Controllers
                     a.AppointmentDate,
                     a.Description,
                     Status = a.Status.ToString(),
-                    a.CancellationReason
+                    a.CancellationReason,
+                    a.Observations,
+                    a.CheckedInAtUtc
                 })
                 .ToListAsync();
 
@@ -107,6 +140,8 @@ namespace BeaMedicine.API.Controllers
 
             appointment.Confirm();
             await _context.SaveChangesAsync();
+
+            await _notifier.ConfirmedAsync(appointment);
 
             return Ok(new { message = "Consulta confirmada." });
         }
@@ -140,6 +175,8 @@ namespace BeaMedicine.API.Controllers
             appointment.Cancel(reason);
             await _context.SaveChangesAsync();
 
+            await _notifier.CancelledAsync(appointment, "Doctor", reason);
+
             return Ok(new { message = "Consulta cancelada.", reason });
         }
 
@@ -169,6 +206,8 @@ namespace BeaMedicine.API.Controllers
 
             appointment.Complete(observations);
             await _context.SaveChangesAsync();
+
+            await _notifier.CompletedAsync(appointment);
 
             return Ok(new { message = "Consulta finalizada.", observations });
         }

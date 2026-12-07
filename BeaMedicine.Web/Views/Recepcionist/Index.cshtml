@@ -6,6 +6,7 @@
     var homeUrl = Url.Action("Index", "Home") ?? "/";
     var pendingUrl = Url.Action("Pending", "Recepcionist") ?? "/recepcionist/pending";
     var doctorsUrl = Url.Action("Doctors", "Recepcionist") ?? "/recepcionist/doctors";
+    var agendaUrl = Url.Action("Agenda", "Recepcionist") ?? "/recepcionist/agenda";
     var profileUrl = Url.Action("Profile", "Recepcionist") ?? "/recepcionist/profile";
     var appointmentsApiEndpoint = "https://localhost:7001/api/recepcionist/appointments";
     var patientsApiEndpoint = "https://localhost:7001/api/recepcionist/patients";
@@ -35,6 +36,7 @@
                     <span v-if="pendingCount > 0" class="dash-nav__badge">{{ pendingCount }}</span>
                 </a>
             </li>
+            <li><a v-bind:href="agendaUrl"><i class="ri-calendar-2-line"></i> Agenda</a></li>
             <li><a v-bind:href="doctorsUrl"><i class="ri-stethoscope-line"></i> Médicas</a></li>
             <li><a v-bind:href="profileUrl"><i class="ri-user-line"></i> Perfil</a></li>
         </ul>
@@ -82,7 +84,11 @@
                             <p class="dash-ticket__meta">{{ weekdayTime(appointment.appointmentDate) }}<span v-if="isPast(appointment)"> · data já passou</span></p>
                         </div>
                         <div v-if="cancellingId !== appointment.id" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <button v-if="isPast(appointment)" type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="markNoShow(appointment.id)" v-bind:disabled="isSubmitting">
+                            <span v-if="appointment.checkedInAtUtc" class="badge-status badge-status--completed">Presença confirmada</span>
+                            <button v-else-if="isToday(appointment)" type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="checkIn(appointment.id)" v-bind:disabled="isSubmitting">
+                                <i class="ri-user-follow-line"></i> Confirmar presença
+                            </button>
+                            <button v-if="isPast(appointment) && !appointment.checkedInAtUtc" type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="markNoShow(appointment.id)" v-bind:disabled="isSubmitting">
                                 <i class="ri-user-unfollow-line"></i> Registrar falta
                             </button>
                             <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startCancel(appointment.id)" v-bind:disabled="isSubmitting">
@@ -124,11 +130,18 @@
                             <p class="dash-history__desc">{{ patientName(appointment) }} · {{ doctorName(appointment) }}</p>
                             <p class="dash-history__date">{{ weekdayTime(appointment.appointmentDate) }}</p>
                             <p v-if="appointment.status === 'Cancelled' && appointment.cancellationReason" class="dash-history__date">Motivo: {{ appointment.cancellationReason }}</p>
+                            <p v-if="appointment.status === 'Completed' && appointment.observations" class="dash-history__date">Observações: {{ appointment.observations }}</p>
                         </div>
                     </div>
-                    <span class="badge-status" v-bind:class="statusClass(appointment.status)">
-                        {{ statusLabel(appointment.status) }}
-                    </span>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <span v-if="appointment.reportReleasedAtUtc" class="badge-status badge-status--completed">Relatório liberado</span>
+                        <button v-else-if="appointment.status === 'Completed' && appointment.observations" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="releaseReport(appointment.id)" v-bind:disabled="isSubmitting">
+                            <i class="ri-send-plane-line"></i> Liberar relatório
+                        </button>
+                        <span class="badge-status" v-bind:class="statusClass(appointment.status)">
+                            {{ statusLabel(appointment.status) }}
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -136,6 +149,11 @@
                 <div>
                     <p class="dash-card__label">Acesso rápido</p>
                     <div class="dash-quicklist">
+                        <a class="dash-quicklist__item" v-bind:href="agendaUrl">
+                            <i class="ri-calendar-2-line"></i>
+                            <span>Agenda e agendamentos</span>
+                            <i class="ri-arrow-right-s-line dash-quicklist__chevron"></i>
+                        </a>
                         <a class="dash-quicklist__item" v-bind:href="pendingUrl">
                             <i class="ri-time-line"></i>
                             <span>Consultas pendentes</span>
@@ -176,6 +194,7 @@
     </main>
 </div>
 
+<script src="~/js/notifications.js" asp-append-version="true"></script>
 <script>
     const { createApp } = Vue;
 
@@ -186,6 +205,7 @@
                 loginUrl: '@loginUrl',
                 pendingUrl: '@pendingUrl',
                 doctorsUrl: '@doctorsUrl',
+                agendaUrl: '@agendaUrl',
                 profileUrl: '@profileUrl',
                 appointmentsApiEndpoint: '@appointmentsApiEndpoint',
                 patientsApiEndpoint: '@patientsApiEndpoint',
@@ -199,6 +219,7 @@
                 cancellingId: null,
                 cancelReason: '',
                 statusLabels: {
+                    PendingRecepcionistReview: 'Em análise pela recepção',
                     PendingDoctorApproval: 'Aguardando aprovação',
                     RescheduleRequested: 'Reagendamento solicitado',
                     Confirmed: 'Confirmada',
@@ -219,7 +240,7 @@
                 return (first + last).toUpperCase();
             },
             pendingCount() {
-                return this.appointments.filter(a => ['PendingDoctorApproval', 'RescheduleRequested'].includes(a.status)).length;
+                return this.appointments.filter(a => ['PendingRecepcionistReview', 'PendingDoctorApproval', 'RescheduleRequested'].includes(a.status)).length;
             },
             completedCount() {
                 return this.appointments.filter(a => a.status === 'Completed').length;
@@ -254,6 +275,9 @@
             doctorName(appointment) {
                 const doctor = this.doctors[appointment.doctorId];
                 return doctor ? doctor.name : 'Médica';
+            },
+            isToday(appointment) {
+                return new Date(appointment.appointmentDate).toDateString() === new Date().toDateString();
             },
             isPast(appointment) {
                 return new Date(appointment.appointmentDate) < new Date();
@@ -306,6 +330,34 @@
                     this.$toast.success('Falta registrada.');
                 } catch (error) {
                     this.$toast.error(error.response?.data?.message || 'Não foi possível registrar a falta.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            async checkIn(id) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(this.appointmentsApiEndpoint + '/' + id + '/checkin', {}, this.authHeaders(auth.accessToken));
+                    const appointment = this.appointments.find(a => a.id === id);
+                    if (appointment) appointment.checkedInAtUtc = new Date().toISOString();
+                    this.$toast.success('Presença confirmada.');
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível confirmar a presença.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            async releaseReport(id) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(this.appointmentsApiEndpoint + '/' + id + '/release-report', {}, this.authHeaders(auth.accessToken));
+                    const appointment = this.appointments.find(a => a.id === id);
+                    if (appointment) appointment.reportReleasedAtUtc = new Date().toISOString();
+                    this.$toast.success('Relatório liberado para a paciente.');
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível liberar o relatório.');
                 } finally {
                     this.isSubmitting = false;
                 }

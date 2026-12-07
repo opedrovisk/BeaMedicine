@@ -85,6 +85,9 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<AvailabilityService>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<AppointmentNotifier>();
 
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Email:Host"]))
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();
