@@ -354,10 +354,14 @@
             async saveSchedule() {
                 this.isSubmitting = true;
                 try {
-                    await axios.put(this.apiBase + '/doctors/' + this.doctorId + '/schedule',
+                    const response = await axios.put(this.apiBase + '/doctors/' + this.doctorId + '/schedule',
                         this.schedule.map(s => ({ dayOfWeek: s.dayOfWeek, startTime: s.startTime, endTime: s.endTime })),
                         this.headers());
                     this.$toast.success('Horário semanal salvo.');
+                    const outside = response.data?.outsideSchedule || 0;
+                    if (outside > 0) {
+                        this.$toast.warning(outside + ' consulta(s) futura(s) ficaram fora do novo horário. Reagende ou cancele pela agenda do dia.', { duration: 10000 });
+                    }
                     await this.loadAgenda();
                 } catch (error) {
                     this.$toast.error(this.errorMessage(error, 'Não foi possível salvar o horário semanal.'));

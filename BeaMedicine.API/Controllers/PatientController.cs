@@ -100,7 +100,9 @@ namespace BeaMedicine.API.Controllers
             var doctorExists = await _context.Doctors.AnyAsync(d => d.Id == dto.DoctorId);
             if (!doctorExists) return NotFound(new { message = "Médica não encontrada." });
 
+            var now = DateTime.UtcNow;
             var openCount = await _context.Appointments.CountAsync(a => a.PatientId == patient.Id
+                && a.AppointmentDate > now
                 && (a.Status == AppointmentStatus.PendingRecepcionistReview
                     || a.Status == AppointmentStatus.PendingDoctorApproval
                     || a.Status == AppointmentStatus.RescheduleRequested));
@@ -144,6 +146,9 @@ namespace BeaMedicine.API.Controllers
 
             if (appointment.Status == Domain.Enums.AppointmentStatus.Cancelled)
                 return BadRequest(new { message = "Consulta já está cancelada." });
+
+            if (!appointment.CanBeCancelled)
+                return BadRequest(new { message = "Consultas concluídas ou com falta não podem ser canceladas." });
 
             await _appointmentService.CancelAppointmentAsync(id);
 

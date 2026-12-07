@@ -21,6 +21,8 @@ namespace BeaMedicine.Infrastructure.Data.Configurations
 
             builder.Property(a => a.ReportReleasedAtUtc).HasConversion(UtcConverters.Optional);
 
+            builder.Property(a => a.OriginalAppointmentDate).HasConversion(UtcConverters.Optional);
+
             builder.Property(a => a.Description).HasMaxLength(500);
 
             builder.Property(a => a.Status).IsRequired().HasConversion<string>();

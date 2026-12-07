@@ -88,6 +88,7 @@ builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<AvailabilityService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<AppointmentNotifier>();
+builder.Services.AddHostedService<StaleAppointmentCleaner>();
 
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Email:Host"]))
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();

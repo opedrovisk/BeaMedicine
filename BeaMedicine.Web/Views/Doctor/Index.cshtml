@@ -77,6 +77,42 @@
                     </div>
                 </div>
 
+                <div v-if="!isLoading && awaitingOutcome.length > 0" style="margin-bottom:24px;">
+                    <p class="dash-card__label">Aguardando desfecho</p>
+                    <p class="dash-empty" style="margin-bottom:10px;">Consultas confirmadas cuja data já passou. Finalize com as observações, ou peça à recepção para registrar a falta.</p>
+
+                    <div class="dash-ticket" v-for="appointment in awaitingOutcome" v-bind:key="appointment.id" style="margin-bottom:12px;flex-wrap:wrap;">
+                        <div class="dash-ticket__date">
+                            <span class="dash-ticket__day">{{ dayNumber(appointment.appointmentDate) }}</span>
+                            <span class="dash-ticket__month">{{ monthAbbrev(appointment.appointmentDate) }}</span>
+                        </div>
+                        <div class="dash-ticket__body">
+                            <div>
+                                <p class="dash-ticket__title">{{ patientName(appointment) }}</p>
+                                <p class="dash-ticket__meta">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <span v-if="appointment.checkedInAtUtc" class="badge-status badge-status--completed">Paciente presente</span>
+                                <button v-if="finalizingId !== appointment.id" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startFinalize(appointment.id)">
+                                    <i class="ri-check-double-line"></i> Finalizar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="dash-inline-form" v-if="finalizingId === appointment.id">
+                            <textarea v-model="observationsText" maxlength="1000" placeholder="Observações da consulta (obrigatório)..."></textarea>
+                            <div class="dash-inline-form__actions">
+                                <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="completeAppointment(appointment.id)" v-bind:disabled="isSubmitting || !observationsText.trim()">
+                                    Confirmar finalização
+                                </button>
+                                <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="cancelFinalize" v-bind:disabled="isSubmitting">
+                                    Voltar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <p class="dash-card__label">Próximas consultas confirmadas</p>
 
                 <div v-if="isLoading" class="dash-empty">Carregando...</div>
@@ -109,9 +145,9 @@
                     </div>
 
                     <div class="dash-inline-form" v-if="finalizingId === appointment.id">
-                        <textarea v-model="observationsText" placeholder="Observações da consulta (opcional)..."></textarea>
+                        <textarea v-model="observationsText" maxlength="1000" placeholder="Observações da consulta (obrigatório)..."></textarea>
                         <div class="dash-inline-form__actions">
-                            <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="completeAppointment(appointment.id)" v-bind:disabled="isSubmitting">
+                            <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="completeAppointment(appointment.id)" v-bind:disabled="isSubmitting || !observationsText.trim()">
                                 Confirmar finalização
                             </button>
                             <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="cancelFinalize" v-bind:disabled="isSubmitting">
@@ -142,11 +178,27 @@
                             <p class="dash-history__date">{{ weekdayTime(appointment.appointmentDate) }}</p>
                             <p v-if="appointment.status === 'Cancelled' && appointment.cancellationReason" class="dash-history__date">Motivo: {{ appointment.cancellationReason }}</p>
                             <p v-if="appointment.status === 'Completed' && appointment.observations" class="dash-history__date">Observações: {{ appointment.observations }}</p>
+                            <div v-if="editingObsId === appointment.id" class="dash-inline-form" style="margin-top:8px;">
+                                <textarea v-model="obsEditText" maxlength="1000" placeholder="Observações da consulta..."></textarea>
+                                <div class="dash-inline-form__actions">
+                                    <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="saveObservations(appointment.id)" v-bind:disabled="isSubmitting || !obsEditText.trim()">
+                                        Salvar observações
+                                    </button>
+                                    <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="editingObsId = null" v-bind:disabled="isSubmitting">
+                                        Voltar
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <span class="badge-status" v-bind:class="statusClass(appointment.status)">
-                        {{ statusLabel(appointment.status) }}
-                    </span>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <button v-if="appointment.status === 'Completed' && !appointment.observations && editingObsId !== appointment.id" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startEditObservations(appointment.id)">
+                            <i class="ri-edit-line"></i> Adicionar observações
+                        </button>
+                        <span class="badge-status" v-bind:class="statusClass(appointment.status)">
+                            {{ statusLabel(appointment.status) }}
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -203,6 +255,8 @@
                 isSubmitting: false,
                 finalizingId: null,
                 observationsText: '',
+                editingObsId: null,
+                obsEditText: '',
                 statusLabels: {
                     PendingRecepcionistReview: 'Em análise pela recepção',
                     PendingDoctorApproval: 'Aguardando aprovação',
@@ -230,13 +284,18 @@
                     : {};
             },
             pendingCount() {
-                return this.appointments.filter(a => ['PendingDoctorApproval', 'RescheduleRequested'].includes(a.status)).length;
+                return this.appointments.filter(a => ['PendingDoctorApproval', 'RescheduleRequested'].includes(a.status) && new Date(a.appointmentDate) > new Date()).length;
             },
             upcomingConfirmed() {
-                const startOfToday = new Date();
-                startOfToday.setHours(0, 0, 0, 0);
+                const now = new Date();
                 return this.appointments
-                    .filter(a => a.status === 'Confirmed' && new Date(a.appointmentDate) >= startOfToday)
+                    .filter(a => a.status === 'Confirmed' && new Date(a.appointmentDate) >= now)
+                    .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
+            },
+            awaitingOutcome() {
+                const now = new Date();
+                return this.appointments
+                    .filter(a => a.status === 'Confirmed' && new Date(a.appointmentDate) < now)
                     .sort((a, b) => new Date(a.appointmentDate) - new Date(b.appointmentDate));
             },
             history() {
@@ -342,12 +401,38 @@
                         this.authHeaders(auth.accessToken)
                     );
                     const appointment = this.appointments.find(a => a.id === id);
-                    if (appointment) appointment.status = 'Completed';
+                    if (appointment) {
+                        appointment.status = 'Completed';
+                        appointment.observations = this.observationsText.trim();
+                    }
                     this.finalizingId = null;
                     this.observationsText = '';
                     this.$toast.success('Consulta finalizada.');
                 } catch (error) {
                     this.$toast.error(error.response?.data?.message || 'Não foi possível finalizar a consulta.');
+                } finally {
+                    this.isSubmitting = false;
+                }
+            },
+            startEditObservations(id) {
+                this.editingObsId = id;
+                this.obsEditText = '';
+            },
+            async saveObservations(id) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(
+                        this.appointmentsApiEndpoint + '/' + id + '/observations',
+                        { observations: this.obsEditText.trim() },
+                        this.authHeaders(auth.accessToken)
+                    );
+                    const appointment = this.appointments.find(a => a.id === id);
+                    if (appointment) appointment.observations = this.obsEditText.trim();
+                    this.editingObsId = null;
+                    this.$toast.success('Observações salvas.');
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível salvar as observações.');
                 } finally {
                     this.isSubmitting = false;
                 }

@@ -240,7 +240,7 @@
                 return (first + last).toUpperCase();
             },
             pendingCount() {
-                return this.appointments.filter(a => ['PendingRecepcionistReview', 'PendingDoctorApproval', 'RescheduleRequested'].includes(a.status)).length;
+                return this.appointments.filter(a => ['PendingRecepcionistReview', 'PendingDoctorApproval', 'RescheduleRequested'].includes(a.status) && new Date(a.appointmentDate) > new Date()).length;
             },
             completedCount() {
                 return this.appointments.filter(a => a.status === 'Completed').length;

@@ -98,7 +98,8 @@ namespace BeaMedicine.Application.Services
                 AppointmentDate = a.AppointmentDate,
                 Description = a.Description,
                 Status = a.Status.ToString(),
-                CancellationReason = a.CancellationReason
+                CancellationReason = a.CancellationReason,
+                OriginalAppointmentDate = a.OriginalAppointmentDate
             });
         }
 
@@ -113,7 +114,8 @@ namespace BeaMedicine.Application.Services
                 AppointmentDate = a.AppointmentDate,
                 Description = a.Description,
                 Status = a.Status.ToString(),
-                CancellationReason = a.CancellationReason
+                CancellationReason = a.CancellationReason,
+                OriginalAppointmentDate = a.OriginalAppointmentDate
             });
         }
     }

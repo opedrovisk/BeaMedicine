@@ -1,4 +1,5 @@
-﻿using BeaMedicine.Domain.Enums;
+﻿using BeaMedicine.Domain.Entities;
+using BeaMedicine.Domain.Enums;
 using BeaMedicine.Domain.Internal;
 using BeaMedicine.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -60,11 +61,25 @@ namespace BeaMedicine.API.Services
                 .Where(b => b.DoctorId == doctorId && b.StartUtc < dayEndUtc && b.EndUtc > dayStartUtc)
                 .ToListAsync();
 
-            var appointments = (await _context.Appointments
-                .Where(a => a.DoctorId == doctorId && a.AppointmentDate > from && a.AppointmentDate < to)
-                .ToListAsync())
-                .Where(a => ActiveStatuses.Contains(a.Status) && a.Id != ignoreAppointmentId)
-                .ToList();
+            var loaded = await _context.Appointments
+                .Where(a => a.DoctorId == doctorId
+                    && ((a.AppointmentDate > from && a.AppointmentDate < to)
+                        || (a.OriginalAppointmentDate != null && a.OriginalAppointmentDate > from && a.OriginalAppointmentDate < to)))
+                .ToListAsync();
+
+            // Uma consulta com reagendamento pendente ocupa a data nova e também a original,
+            // para a original não ser tomada por outra paciente enquanto a médica decide.
+            var held = new List<(Appointment Appointment, DateTime Date)>();
+            foreach (var a in loaded)
+            {
+                if (!ActiveStatuses.Contains(a.Status) || a.Id == ignoreAppointmentId)
+                    continue;
+
+                held.Add((a, a.AppointmentDate));
+
+                if (a.Status == AppointmentStatus.RescheduleRequested && a.OriginalAppointmentDate.HasValue)
+                    held.Add((a, a.OriginalAppointmentDate.Value));
+            }
 
             var now = DateTime.UtcNow;
             var minStart = forStaff ? now : now.AddHours(BeaMedicineConstants.MinBookingLeadTimeHours);
@@ -80,7 +95,7 @@ namespace BeaMedicine.API.Services
                         continue;
 
                     var endUtc = startUtc + interval;
-                    var appointment = appointments.FirstOrDefault(a => a.AppointmentDate > startUtc - interval && a.AppointmentDate < endUtc);
+                    var appointment = held.FirstOrDefault(h => h.Date > startUtc - interval && h.Date < endUtc).Appointment;
                     var block = blocks.FirstOrDefault(b => b.StartUtc < endUtc && b.EndUtc > startUtc);
 
                     if (appointment is not null)

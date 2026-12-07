@@ -67,16 +67,23 @@
             <div>
                 <p class="dash-ticket__title">{{ patientName(appointment) }}</p>
                 <span v-if="appointment.status === 'RescheduleRequested'" class="badge-status badge-status--reschedulerequested">Reagendamento solicitado</span>
-                <p class="dash-ticket__meta">{{ weekdayDate(appointment.appointmentDate) }}</p>
+                <p v-if="appointment.status === 'RescheduleRequested' && appointment.originalAppointmentDate" class="dash-ticket__meta">
+                    Data original: {{ weekdayDate(appointment.originalAppointmentDate) }}<br />
+                    Nova data pedida: {{ weekdayDate(appointment.appointmentDate) }}
+                </p>
+                <p v-else class="dash-ticket__meta">{{ weekdayDate(appointment.appointmentDate) }}</p>
                 <p v-if="appointment.description" class="dash-ticket__meta" style="margin-top:2px;">{{ appointment.description }}</p>
             </div>
 
             <div class="dash-pending-item__actions" v-if="rejectingId !== appointment.id">
                 <button type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="confirmAppointment(appointment.id)" v-bind:disabled="isSubmitting">
-                    <i class="ri-check-line"></i> Confirmar
+                    <i class="ri-check-line"></i> {{ appointment.status === 'RescheduleRequested' ? 'Aceitar nova data' : 'Confirmar' }}
+                </button>
+                <button v-if="appointment.status === 'RescheduleRequested' && appointment.originalAppointmentDate" type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="keepOriginal(appointment.id)" v-bind:disabled="isSubmitting">
+                    <i class="ri-arrow-go-back-line"></i> Manter data original
                 </button>
                 <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startReject(appointment.id)" v-bind:disabled="isSubmitting">
-                    <i class="ri-close-line"></i> Recusar
+                    <i class="ri-close-line"></i> {{ appointment.status === 'RescheduleRequested' ? 'Cancelar consulta' : 'Recusar' }}
                 </button>
             </div>
 
@@ -178,6 +185,19 @@
                     this.pending = response.data;
                 } finally {
                     this.isLoading = false;
+                }
+            },
+            async keepOriginal(id) {
+                const auth = this.getAuth();
+                this.isSubmitting = true;
+                try {
+                    await axios.patch(this.confirmApiEndpoint + '/' + id + '/keep-original', {}, this.authHeaders(auth.accessToken));
+                    this.pending = this.pending.filter(a => a.id !== id);
+                    this.$toast.success('Data original mantida. A paciente foi avisada.');
+                } catch (error) {
+                    this.$toast.error(error.response?.data?.message || 'Não foi possível manter a data original.');
+                } finally {
+                    this.isSubmitting = false;
                 }
             },
             async confirmAppointment(id) {

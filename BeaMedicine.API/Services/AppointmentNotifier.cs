@@ -1,4 +1,5 @@
 ﻿using BeaMedicine.Domain.Entities;
+using BeaMedicine.Domain.Enums;
 using BeaMedicine.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,10 +52,17 @@ namespace BeaMedicine.API.Services
                 $"A recepção agendou {p.Name} para {when}. Aguardando sua confirmação.", d.Email);
         });
 
-        /// <param name="by">"Patient", "Doctor" ou "Recepcionist".</param>
+        /// <param name="by">"Patient", "Doctor", "Recepcionist" ou "System" (expiração automática).</param>
         public Task CancelledAsync(Appointment a, string by, string? reason) => RunAsync(a, async (p, d, when) =>
         {
             var reasonText = string.IsNullOrWhiteSpace(reason) ? "" : $" Motivo: {reason}";
+
+            if (by == "System")
+            {
+                await _notifications.NotifyAsync(p.Id, "Solicitação expirada",
+                    $"Sua solicitação com {d.Name} para {when} foi cancelada porque o horário passou sem resposta. Você pode solicitar uma nova consulta.", p.Email);
+                return;
+            }
 
             if (by != "Patient")
                 await _notifications.NotifyAsync(p.Id, "Consulta cancelada",
@@ -71,12 +79,32 @@ namespace BeaMedicine.API.Services
 
         public Task RescheduleRequestedAsync(Appointment a) => RunAsync(a, async (p, d, when) =>
         {
-            await _notifications.NotifyAsync(d.Id, "Pedido de reagendamento",
-                $"{p.Name} pediu reagendamento para {when}. Aguardando sua confirmação.", d.Email);
-            await _notifications.NotifyReceptionAsync("Pedido de reagendamento",
-                $"{p.Name} pediu reagendamento da consulta com {d.Name} para {when}.");
-            await _notifications.NotifyAsync(p.Id, "Reagendamento solicitado",
-                $"Seu pedido de reagendamento para {when} foi enviado e aguarda confirmação.", p.Email);
+            if (a.Status == AppointmentStatus.RescheduleRequested)
+            {
+                await _notifications.NotifyAsync(d.Id, "Pedido de reagendamento",
+                    $"{p.Name} pediu reagendamento para {when}. Aguardando sua decisão.", d.Email);
+                await _notifications.NotifyReceptionAsync("Pedido de reagendamento",
+                    $"{p.Name} pediu reagendamento da consulta com {d.Name} para {when}.");
+                await _notifications.NotifyAsync(p.Id, "Reagendamento solicitado",
+                    $"Seu pedido de reagendamento para {when} foi enviado e aguarda a decisão da médica. Até lá, vale a data original.", p.Email);
+            }
+            else
+            {
+                await _notifications.NotifyAsync(d.Id, "Data da solicitação alterada",
+                    $"{p.Name} mudou a data da solicitação para {when}.", d.Email);
+                await _notifications.NotifyReceptionAsync("Data da solicitação alterada",
+                    $"{p.Name} mudou a data da solicitação com {d.Name} para {when}.");
+                await _notifications.NotifyAsync(p.Id, "Data alterada",
+                    $"A data da sua solicitação foi alterada para {when}.", p.Email);
+            }
+        });
+
+        public Task KeptOriginalDateAsync(Appointment a) => RunAsync(a, async (p, d, when) =>
+        {
+            await _notifications.NotifyAsync(p.Id, "Reagendamento não aceito",
+                $"{d.Name} não pôde aceitar a nova data. Sua consulta continua confirmada para {when}.", p.Email);
+            await _notifications.NotifyReceptionAsync("Reagendamento não aceito",
+                $"{d.Name} manteve a data original da consulta de {p.Name} ({when}).");
         });
 
         public Task CheckedInAsync(Appointment a) => RunAsync(a, async (p, d, when) =>

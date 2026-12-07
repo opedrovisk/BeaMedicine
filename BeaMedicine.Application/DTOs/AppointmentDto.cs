@@ -21,6 +21,8 @@ namespace BeaMedicine.Application.DTOs
 
         public string? CancellationReason { get; set; }
 
+        public DateTime? OriginalAppointmentDate { get; set; }
+
     }
 
 }

@@ -29,6 +29,16 @@ namespace BeaMedicine.Domain.Entities
 
         public DateTime? ReportReleasedAtUtc { get; private set; }
 
+        /// <summary>Data marcada antes de um pedido de reagendamento de consulta confirmada.</summary>
+        public DateTime? OriginalAppointmentDate { get; private set; }
+
+        /// <summary>Só consultas ainda em andamento podem ser canceladas.</summary>
+        public bool CanBeCancelled =>
+            Status == AppointmentStatus.PendingRecepcionistReview
+            || Status == AppointmentStatus.PendingDoctorApproval
+            || Status == AppointmentStatus.RescheduleRequested
+            || Status == AppointmentStatus.Confirmed;
+
         protected Appointment() { }
 
         public Appointment(
@@ -62,13 +72,23 @@ namespace BeaMedicine.Domain.Entities
 
         public void Confirm()
         {
+            OriginalAppointmentDate = null;
             Status = AppointmentStatus.Confirmed;
         }
 
         public void Cancel(string? reason = null)
         {
+            if (!CanBeCancelled)
+                throw new InvalidOperationException("Esta consulta não pode ser cancelada.");
+
+            OriginalAppointmentDate = null;
             Status = AppointmentStatus.Cancelled;
             CancellationReason = reason;
+        }
+
+        public void UpdateObservations(string observations)
+        {
+            Observations = observations;
         }
 
         public void Complete(string? observations = null)
@@ -82,10 +102,30 @@ namespace BeaMedicine.Domain.Entities
             Status = AppointmentStatus.NoShow;
         }
 
+        /// <summary>
+        /// Consulta confirmada: guarda a data original e aguarda a médica aceitar a nova.
+        /// Consulta ainda pendente: ninguém aprovou nada, então só troca a data.
+        /// </summary>
         public void RequestReschedule(DateTime newDate)
         {
+            if (Status == AppointmentStatus.Confirmed)
+            {
+                OriginalAppointmentDate = AppointmentDate;
+                Status = AppointmentStatus.RescheduleRequested;
+            }
+
             AppointmentDate = newDate;
-            Status = AppointmentStatus.RescheduleRequested;
+        }
+
+        /// <summary>Recusa a nova data e volta para a data original, ainda confirmada.</summary>
+        public void KeepOriginalDate()
+        {
+            if (Status != AppointmentStatus.RescheduleRequested || !OriginalAppointmentDate.HasValue)
+                throw new InvalidOperationException("Não há data original para manter.");
+
+            AppointmentDate = OriginalAppointmentDate.Value;
+            OriginalAppointmentDate = null;
+            Status = AppointmentStatus.Confirmed;
         }
 
     }

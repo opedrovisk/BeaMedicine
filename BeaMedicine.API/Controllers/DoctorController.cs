@@ -78,7 +78,8 @@ namespace BeaMedicine.API.Controllers
                     Status = a.Status.ToString(),
                     a.CancellationReason,
                     a.Observations,
-                    a.CheckedInAtUtc
+                    a.CheckedInAtUtc,
+                    a.OriginalAppointmentDate
                 })
                 .ToListAsync();
 
@@ -98,6 +99,7 @@ namespace BeaMedicine.API.Controllers
 
             var appointments = await _context.Appointments
                 .Where(a => a.DoctorId == doctor.Id
+                         && a.AppointmentDate > DateTime.UtcNow
                          && (a.Status == AppointmentStatus.PendingDoctorApproval
                           || a.Status == AppointmentStatus.RescheduleRequested))
                 .OrderBy(a => a.AppointmentDate)
@@ -110,7 +112,8 @@ namespace BeaMedicine.API.Controllers
                     Status = a.Status.ToString(),
                     a.CancellationReason,
                     a.Observations,
-                    a.CheckedInAtUtc
+                    a.CheckedInAtUtc,
+                    a.OriginalAppointmentDate
                 })
                 .ToListAsync();
 
@@ -138,12 +141,46 @@ namespace BeaMedicine.API.Controllers
                 && appointment.Status != AppointmentStatus.RescheduleRequested)
                 return BadRequest(new { message = "Apenas consultas solicitadas podem ser confirmadas." });
 
+            if (appointment.AppointmentDate <= DateTime.UtcNow)
+                return BadRequest(new { message = "O horário desta solicitação já passou." });
+
             appointment.Confirm();
             await _context.SaveChangesAsync();
 
             await _notifier.ConfirmedAsync(appointment);
 
             return Ok(new { message = "Consulta confirmada." });
+        }
+
+        [HttpPatch("appointments/{id:guid}/keep-original")]
+        public async Task<IActionResult> KeepOriginalDate(Guid id)
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .FirstOrDefaultAsync(d => d.IdentityUserId == identityUserId);
+
+            if (doctor is null) return NotFound(new { message = "Médico não encontrado." });
+
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(a => a.Id == id && a.DoctorId == doctor.Id);
+
+            if (appointment is null)
+                return NotFound(new { message = "Consulta não encontrada." });
+
+            if (appointment.Status != AppointmentStatus.RescheduleRequested || !appointment.OriginalAppointmentDate.HasValue)
+                return BadRequest(new { message = "Esta consulta não tem um reagendamento para recusar." });
+
+            if (appointment.OriginalAppointmentDate <= DateTime.UtcNow)
+                return BadRequest(new { message = "A data original já passou. Aceite a nova data ou cancele a consulta." });
+
+            appointment.KeepOriginalDate();
+            await _context.SaveChangesAsync();
+
+            await _notifier.KeptOriginalDateAsync(appointment);
+
+            return Ok(new { message = "Data original mantida." });
         }
 
         [HttpPatch("appointments/{id:guid}/cancel")]
@@ -165,6 +202,9 @@ namespace BeaMedicine.API.Controllers
 
             if (appointment.Status == AppointmentStatus.Cancelled)
                 return BadRequest(new { message = "Consulta já está cancelada." });
+
+            if (!appointment.CanBeCancelled)
+                return BadRequest(new { message = "Consultas concluídas ou com falta não podem ser canceladas." });
 
             var reason = request.Reason?.Trim();
             if (string.IsNullOrWhiteSpace(reason))
@@ -200,8 +240,10 @@ namespace BeaMedicine.API.Controllers
             if (appointment.Status != AppointmentStatus.Confirmed)
                 return BadRequest(new { message = "Apenas consultas confirmadas podem ser finalizadas." });
 
-            var observations = string.IsNullOrWhiteSpace(request.Observations) ? null : request.Observations.Trim();
-            if (observations is { Length: > 1000 })
+            var observations = request.Observations?.Trim();
+            if (string.IsNullOrWhiteSpace(observations))
+                return BadRequest(new { message = "Registre as observações da consulta para finalizá-la." });
+            if (observations.Length > 1000)
                 return BadRequest(new { message = "As observações devem ter no máximo 1000 caracteres." });
 
             appointment.Complete(observations);
@@ -210,6 +252,44 @@ namespace BeaMedicine.API.Controllers
             await _notifier.CompletedAsync(appointment);
 
             return Ok(new { message = "Consulta finalizada.", observations });
+        }
+
+        // Permite completar/corrigir as observações de uma consulta concluída enquanto o relatório não foi liberado.
+        [HttpPatch("appointments/{id:guid}/observations")]
+        public async Task<IActionResult> UpdateObservations(Guid id, [FromBody] CompleteAppointmentRequest request)
+        {
+            var identityUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (identityUserId is null) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .FirstOrDefaultAsync(d => d.IdentityUserId == identityUserId);
+
+            if (doctor is null) return NotFound(new { message = "Médico não encontrado." });
+
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(a => a.Id == id && a.DoctorId == doctor.Id);
+
+            if (appointment is null)
+                return NotFound(new { message = "Consulta não encontrada." });
+
+            if (appointment.Status != AppointmentStatus.Completed)
+                return BadRequest(new { message = "Só é possível editar observações de consultas concluídas." });
+
+            if (appointment.ReportReleasedAtUtc.HasValue)
+                return BadRequest(new { message = "O relatório já foi liberado para a paciente." });
+
+            var observations = request.Observations?.Trim();
+            if (string.IsNullOrWhiteSpace(observations))
+                return BadRequest(new { message = "Informe as observações da consulta." });
+            if (observations.Length > 1000)
+                return BadRequest(new { message = "As observações devem ter no máximo 1000 caracteres." });
+
+            appointment.UpdateObservations(observations);
+            await _context.SaveChangesAsync();
+
+            await _notifier.CompletedAsync(appointment);
+
+            return Ok(new { message = "Observações salvas.", observations });
         }
 
         [HttpGet("patients")]

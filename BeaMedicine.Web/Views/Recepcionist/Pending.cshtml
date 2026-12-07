@@ -73,7 +73,11 @@
                 <span v-if="appointment.status === 'RescheduleRequested'" class="badge-status badge-status--reschedulerequested">Reagendamento solicitado</span>
                 <span v-else-if="appointment.status === 'PendingRecepcionistReview'" class="badge-status badge-status--pendingrecepcionistreview">Em análise pela recepção</span>
                 <span v-else class="badge-status badge-status--pendingdoctorapproval">Aguardando a médica</span>
-                <p class="dash-ticket__meta">{{ weekdayDate(appointment.appointmentDate) }}</p>
+                <p v-if="appointment.status === 'RescheduleRequested' && appointment.originalAppointmentDate" class="dash-ticket__meta">
+                    Data original: {{ weekdayDate(appointment.originalAppointmentDate) }}<br />
+                    Nova data pedida: {{ weekdayDate(appointment.appointmentDate) }}
+                </p>
+                <p v-else class="dash-ticket__meta">{{ weekdayDate(appointment.appointmentDate) }}</p>
                 <p v-if="appointment.description" class="dash-ticket__meta" style="margin-top:2px;">{{ appointment.description }}</p>
             </div>
 
@@ -82,10 +86,10 @@
                     <i class="ri-send-plane-line"></i> Encaminhar à médica
                 </button>
                 <button v-else type="button" class="dash-cta-btn dash-cta-btn--sm" v-on:click="confirmAppointment(appointment.id)" v-bind:disabled="isSubmitting">
-                    <i class="ri-check-line"></i> Confirmar
+                    <i class="ri-check-line"></i> {{ appointment.status === 'RescheduleRequested' ? 'Aceitar nova data' : 'Confirmar' }}
                 </button>
                 <button type="button" class="dash-cta-btn dash-cta-btn--ghost dash-cta-btn--sm" v-on:click="startReject(appointment.id)" v-bind:disabled="isSubmitting">
-                    <i class="ri-close-line"></i> Recusar
+                    <i class="ri-close-line"></i> {{ appointment.status === 'RescheduleRequested' ? 'Cancelar consulta' : 'Recusar' }}
                 </button>
             </div>
 

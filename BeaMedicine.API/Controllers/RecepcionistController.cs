@@ -31,9 +31,10 @@ namespace BeaMedicine.API.Controllers
         public async Task<IActionResult> GetPending()
         {
             var appointments = await _context.Appointments
-                .Where(a => a.Status == AppointmentStatus.PendingRecepcionistReview
-                         || a.Status == AppointmentStatus.PendingDoctorApproval
-                         || a.Status == AppointmentStatus.RescheduleRequested)
+                .Where(a => a.AppointmentDate > DateTime.UtcNow
+                         && (a.Status == AppointmentStatus.PendingRecepcionistReview
+                          || a.Status == AppointmentStatus.PendingDoctorApproval
+                          || a.Status == AppointmentStatus.RescheduleRequested))
                 .OrderBy(a => a.AppointmentDate)
                 .Select(a => new
                 {
@@ -46,7 +47,8 @@ namespace BeaMedicine.API.Controllers
                     a.CancellationReason,
                     a.Observations,
                     a.CheckedInAtUtc,
-                    a.ReportReleasedAtUtc
+                    a.ReportReleasedAtUtc,
+                    a.OriginalAppointmentDate
                 })
                 .ToListAsync();
 
@@ -70,7 +72,8 @@ namespace BeaMedicine.API.Controllers
                     a.CancellationReason,
                     a.Observations,
                     a.CheckedInAtUtc,
-                    a.ReportReleasedAtUtc
+                    a.ReportReleasedAtUtc,
+                    a.OriginalAppointmentDate
                 })
                 .ToListAsync();
 
@@ -89,6 +92,9 @@ namespace BeaMedicine.API.Controllers
             if (appointment.Status != AppointmentStatus.PendingRecepcionistReview)
                 return BadRequest(new { message = "Apenas solicitações em análise podem ser encaminhadas." });
 
+            if (appointment.AppointmentDate <= DateTime.UtcNow)
+                return BadRequest(new { message = "O horário desta solicitação já passou." });
+
             appointment.ApproveByRecepcionist();
             await _context.SaveChangesAsync();
 
@@ -98,6 +104,7 @@ namespace BeaMedicine.API.Controllers
         }
 
         // PATCH api/recepcionist/appointments/{id}/confirm
+        // Cobre a médica ausente: confirma uma solicitação que aguarda a médica ou aceita a nova data de um reagendamento.
         [HttpPatch("appointments/{id:guid}/confirm")]
         public async Task<IActionResult> ConfirmAppointment(Guid id)
         {
@@ -108,7 +115,10 @@ namespace BeaMedicine.API.Controllers
 
             if (appointment.Status != AppointmentStatus.PendingDoctorApproval
                 && appointment.Status != AppointmentStatus.RescheduleRequested)
-                return BadRequest(new { message = "Apenas consultas solicitadas podem ser confirmadas." });
+                return BadRequest(new { message = "Apenas consultas aguardando a médica podem ser confirmadas." });
+
+            if (appointment.AppointmentDate <= DateTime.UtcNow)
+                return BadRequest(new { message = "O horário desta solicitação já passou." });
 
             appointment.Confirm();
             await _context.SaveChangesAsync();
@@ -129,6 +139,9 @@ namespace BeaMedicine.API.Controllers
 
             if (appointment.Status == AppointmentStatus.Cancelled)
                 return BadRequest(new { message = "Consulta já está cancelada." });
+
+            if (!appointment.CanBeCancelled)
+                return BadRequest(new { message = "Consultas concluídas ou com falta não podem ser canceladas." });
 
             var reason = request.Reason?.Trim();
             if (string.IsNullOrWhiteSpace(reason))
@@ -158,6 +171,9 @@ namespace BeaMedicine.API.Controllers
 
             if (appointment.CheckedInAtUtc.HasValue)
                 return BadRequest(new { message = "A presença desta paciente já foi confirmada." });
+
+            if (appointment.AppointmentDate > DateTime.UtcNow)
+                return BadRequest(new { message = "A consulta ainda não aconteceu." });
 
             appointment.MarkNoShow();
             await _context.SaveChangesAsync();
@@ -325,7 +341,25 @@ namespace BeaMedicine.API.Controllers
             _context.DoctorSchedules.AddRange(parsed);
             await _context.SaveChangesAsync();
 
-            return NoContent();
+            // Avisa quando consultas futuras ficaram fora do novo horário semanal.
+            var interval = TimeSpan.FromMinutes(BeaMedicineConstants.DefaultSlotIntervalMinutes);
+            var futureAppointments = (await _context.Appointments
+                .Where(a => a.DoctorId == doctorId && a.AppointmentDate > DateTime.UtcNow)
+                .ToListAsync())
+                .Where(a => a.Status == AppointmentStatus.PendingRecepcionistReview
+                         || a.Status == AppointmentStatus.PendingDoctorApproval
+                         || a.Status == AppointmentStatus.RescheduleRequested
+                         || a.Status == AppointmentStatus.Confirmed)
+                .ToList();
+
+            var outsideSchedule = futureAppointments.Count(a =>
+            {
+                var local = ClinicTime.ToLocal(a.AppointmentDate);
+                var time = local.TimeOfDay;
+                return !parsed.Any(p => p.DayOfWeek == local.DayOfWeek && p.StartTime <= time && time + interval <= p.EndTime);
+            });
+
+            return Ok(new { outsideSchedule });
         }
 
         // GET api/recepcionist/doctors/{doctorId}/blocks

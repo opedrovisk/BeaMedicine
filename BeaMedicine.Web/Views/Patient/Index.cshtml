@@ -70,7 +70,11 @@
                         <div class="dash-ticket__body">
                             <div>
                                 <p class="dash-ticket__title">{{ specialityLabel(appointment) }} · {{ doctorName(appointment) }}</p>
-                                <p class="dash-ticket__meta">{{ weekdayTime(appointment.appointmentDate) }}</p>
+                                <p v-if="appointment.status === 'RescheduleRequested' && appointment.originalAppointmentDate" class="dash-ticket__meta">
+                                    Nova data pedida: {{ weekdayTime(appointment.appointmentDate) }}<br />
+                                    Vale a data original até a médica decidir: {{ weekdayTime(appointment.originalAppointmentDate) }}
+                                </p>
+                                <p v-else class="dash-ticket__meta">{{ weekdayTime(appointment.appointmentDate) }}</p>
                             </div>
                             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                                 <span class="badge-status" v-bind:class="statusClass(appointment.status)">
